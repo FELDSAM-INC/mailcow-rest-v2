@@ -10,8 +10,7 @@ use Tests\TestCase;
 
 /**
  * Feature 002 T009 (research D14): the dockerapi adapter ports legacy docker(): the container is
- * looked up by its compose labels, then restarted or given an exec command; TLS is not verified and
- * the timeout is DOCKER_TIMEOUT.
+ * looked up by its compose labels, then restarted or given an exec command with DOCKER_TIMEOUT.
  */
 class HttpDockerApiClientTest extends TestCase
 {
@@ -41,6 +40,7 @@ class HttpDockerApiClientTest extends TestCase
         return [
             $container(str_repeat('a', 64), 'sogo-mailcow', 'another-project'),
             $container(self::SOGO_ID, 'sogo-mailcow', 'MailcowDockerized'),
+            $container(str_repeat('c', 64), 'rspamd-mailcow', 'MailcowDockerized'),
             $container(self::DOVECOT_ID, 'dovecot-mailcow', 'mailcowdockerized'),
         ];
     }
@@ -124,7 +124,7 @@ class HttpDockerApiClientTest extends TestCase
         $this->assertSame(DockerCallResult::FAILED, $result->status);
     }
 
-    public function test_tls_is_not_verified_and_the_timeout_is_docker_timeout(): void
+    public function test_the_stock_internal_service_uses_the_mailcow_network_and_the_configured_timeout(): void
     {
         config(['restv2.vars_overrides.DOCKER_TIMEOUT' => '42']);
         $this->fake(['type' => 'success']);
@@ -134,8 +134,46 @@ class HttpDockerApiClientTest extends TestCase
         $this->assertCount(2, $this->options);
         foreach ($this->options as $options) {
             $this->assertFalse($options['verify']);
+            $this->assertFalse($options['allow_redirects']);
             $this->assertEquals(42, $options['timeout']);
         }
+    }
+
+    public function test_custom_https_endpoints_require_peer_verification_and_do_not_follow_redirects(): void
+    {
+        config(['restv2.dockerapi.url' => 'https://docker-api.example']);
+        $this->fake(['type' => 'success']);
+        $this->assertTrue($this->client()->restart('sogo-mailcow')->isSuccess());
+        foreach ($this->options as $options) {
+            $this->assertTrue($options['verify']);
+            $this->assertFalse($options['allow_redirects']);
+        }
+    }
+
+    public function test_a_command_with_a_raw_password_always_verifies_the_stock_peer(): void
+    {
+        $this->fake(['type' => 'success']);
+        $command = ['cmd' => 'rspamd', 'task' => 'worker_password', 'raw' => 'fixture'];
+        $this->assertTrue($this->client()->exec('rspamd-mailcow', $command)->isSuccess());
+        $this->assertSame([true, true], array_column($this->options, 'verify'));
+    }
+
+    public function test_a_configured_ca_applies_even_to_the_stock_endpoint(): void
+    {
+        config(['restv2.dockerapi.ca_file' => __FILE__]);
+        $this->fake(['type' => 'success']);
+        $this->assertTrue($this->client()->restart('sogo-mailcow')->isSuccess());
+        $this->assertSame([__FILE__, __FILE__], array_column($this->options, 'verify'));
+    }
+
+    public function test_invalid_transport_settings_stop_before_any_request(): void
+    {
+        $this->fake(['type' => 'success']);
+        config(['restv2.dockerapi.ca_file' => false]);
+        $this->assertFalse($this->client()->reachable('sogo-mailcow'));
+        config(['restv2.dockerapi.ca_file' => null, 'restv2.dockerapi.url' => 'http://dockerapi']);
+        $this->assertFalse($this->client()->reachable('sogo-mailcow'));
+        Http::assertNothingSent();
     }
 
     public function test_a_container_is_reachable_when_its_service_runs_in_the_compose_project(): void

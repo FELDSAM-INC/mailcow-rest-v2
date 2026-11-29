@@ -88,9 +88,10 @@ return [
     |----------------------------------------------------------------------
     */
 
-    // mailcow's container service (legacy docker()), reached without TLS verification like legacy.
+    // Stock dockerapi generates a new self-signed certificate on its private network.
     'dockerapi' => [
         'url' => rtrim((string) Env::get('RESTV2_DOCKERAPI_URL', 'https://dockerapi:443'), '/'),
+        'ca_file' => Env::get('RESTV2_DOCKERAPI_CA_FILE'),
     ],
 
     // The groupware cache flushed after every groupware directory rebuild (legacy flush_memcached()).

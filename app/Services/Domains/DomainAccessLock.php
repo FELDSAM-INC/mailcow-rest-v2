@@ -4,7 +4,10 @@ namespace App\Services\Domains;
 
 use App\Auth\Principal;
 use App\Auth\Role;
+use Closure;
+use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Recheck ownership inside a write transaction after locking the object being changed. Locking
@@ -28,7 +31,36 @@ class DomainAccessLock
             return false;
         }
 
-        return DB::table('domain_admins')->where('username', $principal->username)
+        return $this->assigned(DB::connection(), $principal, $domain);
+    }
+
+    /**
+     * Mailbox rename and deletion commit SQL and talk to the mail store in separate steps.
+     * Hold the assignment through the entire operation without changing those commit boundaries.
+     */
+    public function duringMailboxChange(Principal $principal, string $address, Closure $change): void
+    {
+        if ($principal->role === Role::Admin) {
+            $change();
+
+            return;
+        }
+
+        $db = DB::connection();
+        $guard = $db->transactionLevel() > 0 ? $db : DB::connection(DB::getDefaultConnection().'::write');
+        $guard->transaction(function () use ($guard, $principal, $address, $change): void {
+            $domain = DB::table('mailbox')->where('username', $address)->where('kind', '')->value('domain');
+            if ($principal->role !== Role::DomainAdmin || ! is_string($domain) || ! $this->assigned($guard, $principal, $domain)) {
+                throw new NotFoundHttpException('The mailbox does not exist.');
+            }
+
+            $change();
+        });
+    }
+
+    private function assigned(Connection $db, Principal $principal, string $domain): bool
+    {
+        return $db->table('domain_admins')->where('username', $principal->username)
             ->where('domain', $domain)->where('active', 1)->sharedLock()->first(['domain']) !== null;
     }
 

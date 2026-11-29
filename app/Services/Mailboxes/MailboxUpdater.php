@@ -8,6 +8,7 @@ use App\Clients\Memcached\MemcachedFlusher;
 use App\Models\Mailcow\SchemaVersion;
 use App\Services\Audit\AuditLogger;
 use App\Services\Config\MailcowConfig;
+use App\Services\Domains\DomainAccessLock;
 use App\Services\Groupware\SogoDirectory;
 use App\Services\Passwords\HashedPassword;
 use App\Services\Passwords\MailboxPasswordHasher;
@@ -74,7 +75,7 @@ class MailboxUpdater
                 : null;
             $row = DB::table('mailbox')->where('username', $address)->where('kind', '')->lockForUpdate()->first();
 
-            if (! $row instanceof stdClass) {
+            if (! $row instanceof stdClass || ! app(DomainAccessLock::class)->primary($principal, (string) $row->domain)) {
                 throw new NotFoundHttpException('The mailbox does not exist.');
             }
 

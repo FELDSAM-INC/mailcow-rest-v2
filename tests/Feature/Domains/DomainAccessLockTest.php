@@ -9,10 +9,42 @@ use App\Auth\Role;
 use App\Services\Domains\DomainAccessLock;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 
 class DomainAccessLockTest extends TestCase
 {
+    public function test_mailbox_change_keeps_the_business_connection_free_and_requires_an_active_assignment(): void
+    {
+        $default = DB::getDefaultConnection();
+        config(['database.connections.mailbox_change' => config('database.connections.'.$default)]);
+        $business = DB::connection('mailbox_change');
+        $principal = new Principal('guard-'.bin2hex(random_bytes(6)), Role::DomainAdmin, AccountKind::Admin, AuthMethod::Password);
+        $address = 'box@guard.example';
+        try {
+            DB::setDefaultConnection('mailbox_change');
+            $business->statement('CREATE TEMPORARY TABLE mailbox (username VARCHAR(255), domain VARCHAR(255), kind VARCHAR(10))');
+            $business->table('mailbox')->insert(['username' => $address, 'domain' => 'guard.example', 'kind' => '']);
+            $assignment = $business->table('domain_admins')->where('username', $principal->username);
+            $assignment->insert(['username' => $principal->username, 'domain' => 'guard.example', 'active' => 1]);
+
+            $scope = app(DomainAccessLock::class);
+            $scope->duringMailboxChange($principal, $address, function () use ($business): void {
+                $this->assertSame(0, $business->transactionLevel());
+                $this->assertSame(1, DB::connection('mailbox_change::write')->transactionLevel());
+            });
+            $this->assertSame(0, DB::connection('mailbox_change::write')->transactionLevel());
+            $assignment->update(['active' => 0]);
+            $this->expectException(NotFoundHttpException::class);
+            $scope->duringMailboxChange($principal, $address, fn () => $this->fail('An inactive assignment must not authorize any mailbox work.'));
+        } finally {
+            $business->table('domain_admins')->where('username', $principal->username)->delete();
+            DB::setDefaultConnection($default);
+            DB::purge('mailbox_change::write');
+            DB::purge('mailbox_change');
+        }
+    }
+
     public function test_current_reads_and_locks_cover_grant_revocation_and_alias_transfers(): void
     {
         $default = DB::getDefaultConnection();

@@ -255,6 +255,26 @@ limits remain in force. A large expansion returns the existing render validation
 
 ## Internal service trust boundary
 
+The Docker API client requires HTTPS and rejects HTTP redirects. For custom endpoints it
+verifies the peer against the system trust store. To use a private CA, mount its public PEM
+file read-only into the API container and set `RESTV2_DOCKERAPI_CA_FILE` to that path.
+An unreadable or invalid CA fails closed. On the stock internal `dockerapi` and
+`dockerapi-mailcow` service names at port 443, upstream generates a new self-signed certificate
+at container startup. Setting the Rspamd UI password always requires a verified peer,
+including for container discovery. On stock mailcow, copy the public certificate over
+the trusted local Docker connection, in the mailcow directory:
+
+```bash
+docker compose cp dockerapi-mailcow:/app/dockerapi_cert.pem ./data/assets/templates/dockerapi-cert.pem
+chmod 0644 ./data/assets/templates/dockerapi-cert.pem
+```
+
+Set `RESTV2_DOCKERAPI_CA_FILE=/mailcow/tpls/dockerapi-cert.pem` in the API container
+and use `https://dockerapi:443`, which matches the upstream certificate name.
+Refresh the public file after dockerapi restarts and rotates its certificate. If no CA
+is configured, only ordinary operations on the two stock internal names can rely
+on the private mailcow network for peer identity.
+
 The supported Compose integration joins the existing mailcow network. MariaDB, Redis, Postfix
 and the Docker API are trusted mailcow services; network isolation is part of that deployment's
 security boundary. Reset messages use mailcow's internal Postfix on port 25 with the upstream

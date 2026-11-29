@@ -74,6 +74,16 @@ class AliasWriteAuthorizationTest extends TestCase
         $this->createAlias(self::body('c@example.org'))->assertCreated();
     }
 
+    public function test_a_direct_assignment_to_an_alias_domain_allows_creating_an_alias_there(): void
+    {
+        $this->mailcow()->aliasDomain('secondary.example', 'example.org');
+        DB::table('domain_admins')->where('username', 'reseller')->update(['domain' => 'secondary.example']);
+        $key = $this->keyHeader($this->apiKey('reseller'));
+
+        $this->postJson('/api/v2/aliases', self::body('new@secondary.example'), $key)->assertCreated();
+        $this->postJson('/api/v2/aliases', self::body('new@example.org'), $key)->assertUnprocessable();
+    }
+
     public function test_mailbox_users_and_restricted_sessions_are_refused_and_audited(): void
     {
         $this->signInAs('anna@example.org', Role::MailboxUser);

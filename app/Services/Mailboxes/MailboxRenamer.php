@@ -14,6 +14,7 @@ use App\Exceptions\ProblemException;
 use App\Services\Accounts\AccountGeneration;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\LegacyFactorAccountGuard;
+use App\Services\Domains\DomainAccessLock;
 use App\Services\Domains\DomainUsageCalculator;
 use App\Support\Http\ETag;
 use App\Support\Http\FieldViolations;
@@ -88,10 +89,10 @@ class MailboxRenamer
             $violations->throwIfAny();
         }
 
-        $this->lock->run([$address, $new->address], function () use ($principal, $address, $new, $keepOldAddress, $ifMatch): void {
+        $this->lock->run([$address, $new->address], fn () => app(DomainAccessLock::class)->duringMailboxChange($principal, $address, function () use ($principal, $address, $new, $keepOldAddress, $ifMatch): void {
             $row = $this->preflight($address, $new, $keepOldAddress, $ifMatch);
             $this->runSteps($principal, $row, $new, $keepOldAddress);
-        });
+        }));
 
         // Feature 007 (research R11): every impersonation of the renamed mailbox ends.
         app(AccountGeneration::class)->bump('mailbox', $address);

@@ -12,6 +12,7 @@ use App\Models\Mailcow\SchemaVersion;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\LegacyFactorAccountGuard;
 use App\Services\Config\MailcowConfig;
+use App\Services\Domains\DomainAccessLock;
 use App\Services\Domains\DomainUsageCalculator;
 use App\Services\Groupware\GroupwareOutcome;
 use App\Services\Groupware\SogoDirectory;
@@ -230,7 +231,7 @@ class MailboxCreator
             app(LegacyFactorAccountGuard::class)->assertMailboxNameAvailable($address->address);
             $domain = DB::table('domain')->where('domain', $address->domain)->lockForUpdate()->first();
 
-            if (! $domain instanceof stdClass) {
+            if (! $domain instanceof stdClass || ! app(DomainAccessLock::class)->primary($principal, $address->domain)) {
                 throw new ValidationProblemException(['domain' => [ApiFormRequest::make('notFound', [], 'The domain does not exist.')]]);
             }
 

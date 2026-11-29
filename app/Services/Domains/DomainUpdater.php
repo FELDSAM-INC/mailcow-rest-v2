@@ -70,7 +70,7 @@ class DomainUpdater
         $changed = DB::transaction(function () use ($principal, $name, $patch, $ifMatch, $bulkRequestId): bool {
             $row = DB::table('domain')->where('domain', $name)->lockForUpdate()->first();
 
-            if (! $row instanceof stdClass) {
+            if (! $row instanceof stdClass || ! app(DomainAccessLock::class)->primary($principal, $name)) {
                 throw new NotFoundHttpException('The domain does not exist.');
             }
 

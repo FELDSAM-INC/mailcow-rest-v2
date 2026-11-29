@@ -46,7 +46,10 @@ class DomainFooterService
     public function replace(Principal $principal, string $domain, array $input, ?string $ifMatch): array
     {
         return DB::transaction(function () use ($principal, $domain, $input, $ifMatch): array {
-            DB::table('domain')->where('domain', $domain)->lockForUpdate()->first() ?? throw new NotFoundHttpException('The domain does not exist.');
+            if (DB::table('domain')->where('domain', $domain)->lockForUpdate()->first() === null || ! app(DomainAccessLock::class)->primary($principal, $domain)) {
+                throw new NotFoundHttpException('The domain does not exist.');
+            }
+
             $current = DB::table('domain_wide_footer')->where('domain', $domain)->first();
 
             if (ETag::preconditionFails($ifMatch, $this->version->forFooter($domain, $current))) {

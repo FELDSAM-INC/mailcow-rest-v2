@@ -14,8 +14,8 @@ use Throwable;
 /**
  * Legacy docker() (functions.docker.inc.php) over Laravel's HTTP client: the container is the one
  * whose labels `com.docker.compose.service` equal the service and `com.docker.compose.project` the
- * compose project (case-insensitive); then `POST /containers/<id>/<action>`. dockerapi presents
- * mailcow's own certificate under another name, so TLS is not verified, as in legacy.
+ * compose project (case-insensitive); then `POST /containers/<id>/<action>`. Stock mailcow
+ * generates its Docker API certificate at startup on the isolated mailcow network.
  *
  * A connection error or a missing container is an unreachable failure, a timeout an unknown
  * outcome. Broadcasts go through mailcow's Redis (`MC_CHANNEL`), as legacy docker('broadcast').
@@ -60,13 +60,14 @@ class HttpDockerApiClient implements DockerApiClient
     public function execText(string $service, array $command): DockerCallResult
     {
         try {
-            $id = $this->containerId($service);
+            $verifyPeer = array_key_exists('raw', $command);
+            $id = $this->containerId($service, verifyPeer: $verifyPeer);
 
             if ($id === null) {
                 return DockerCallResult::unreachable("No running container of {$service} in compose project ".$this->project().'.');
             }
 
-            return self::text($this->request()->post($this->url("/containers/{$id}/exec"), $command));
+            return self::text($this->request(verifyPeer: $verifyPeer)->post($this->url("/containers/{$id}/exec"), $command));
         } catch (ConnectionException $e) {
             return $this->isTimeout($e)
                 ? DockerCallResult::unknown('The container service did not answer in time.')
@@ -139,13 +140,14 @@ class HttpDockerApiClient implements DockerApiClient
     private function post(string $service, string $action, ?array $body, bool $expectsData, bool $anyState = false): DockerCallResult
     {
         try {
-            $id = $this->containerId($service, $anyState);
+            $verifyPeer = $body !== null && array_key_exists('raw', $body);
+            $id = $this->containerId($service, $anyState, verifyPeer: $verifyPeer);
 
             if ($id === null) {
                 return DockerCallResult::unreachable(($anyState ? 'No container of ' : 'No running container of ')."{$service} in compose project ".$this->project().'.');
             }
 
-            $request = $this->request();
+            $request = $this->request(verifyPeer: $verifyPeer);
             $response = $body === null
                 ? $request->post($this->url("/containers/{$id}/{$action}"))
                 : $request->post($this->url("/containers/{$id}/{$action}"), $body);
@@ -234,9 +236,9 @@ class HttpDockerApiClient implements DockerApiClient
      * The ID of the service's container: running containers only, as legacy docker('get_id'), or
      * any state for start, stop and restart (feature 011 R2).
      */
-    private function containerId(string $service, bool $anyState = false, ?float $timeout = null): ?string
+    private function containerId(string $service, bool $anyState = false, ?float $timeout = null, bool $verifyPeer = false): ?string
     {
-        $containers = $this->request($timeout)->get($this->url($anyState ? '/containers/json?all=true' : '/containers/json'))->json();
+        $containers = $this->request($timeout, $verifyPeer)->get($this->url($anyState ? '/containers/json?all=true' : '/containers/json'))->json();
 
         foreach (is_array($containers) ? $containers : [] as $container) {
             $labels = is_array($container) ? ($container['Config']['Labels'] ?? null) : null;
@@ -253,9 +255,22 @@ class HttpDockerApiClient implements DockerApiClient
         return null;
     }
 
-    private function request(?float $timeout = null): PendingRequest
+    private function request(?float $timeout = null, bool $verifyPeer = false): PendingRequest
     {
-        return Http::withoutVerifying()
+        $endpoint = strtolower($this->url(''));
+        if (! str_starts_with($endpoint, 'https://')) {
+            throw new DockerApiUnreachable('The Docker API requires an HTTPS endpoint.');
+        }
+
+        $ca = config('restv2.dockerapi.ca_file');
+        if ($ca !== null && (! is_string($ca) || ! is_file($ca) || ! is_readable($ca))) {
+            throw new DockerApiUnreachable('The configured Docker API CA file is unreadable.');
+        }
+
+        $stockEndpoint = in_array($endpoint, ['https://dockerapi', 'https://dockerapi:443', 'https://dockerapi-mailcow', 'https://dockerapi-mailcow:443'], true);
+
+        return Http::withOptions(['verify' => $ca ?? ($verifyPeer || ! $stockEndpoint)])
+            ->withoutRedirecting()
             ->acceptJson()
             ->asJson()
             ->timeout($timeout ?? $this->config->dockerTimeout());

@@ -5,6 +5,7 @@ namespace App\Services\Aliases;
 use App\Audit\AuditEventType;
 use App\Auth\Principal;
 use App\Services\Audit\AuditLogger;
+use App\Services\Domains\DomainAccessLock;
 use App\Services\Groupware\GroupwareCacheFlush;
 use App\Services\Groupware\GroupwareOutcome;
 use App\Services\Groupware\GroupwareRefresh;
@@ -13,6 +14,7 @@ use App\Services\Mailboxes\AddressLock;
 use App\Support\Http\FieldViolations;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Alias creation, legacy mailbox('add', 'alias') for one address (feature 004 FR-020–FR-028,
@@ -86,10 +88,9 @@ class AliasCreator
             'public_comment' => isset($input['publicComment']) ? (string) $input['publicComment'] : null,
             'private_comment' => isset($input['privateComment']) ? (string) $input['privateComment'] : null,
         ];
-        $primary = AliasLimit::primaryOf($address->domain);
 
         [$id, $outcome] = $this->locks->run([$address->address], fn (): array => DB::transaction(
-            fn (): array => $this->store($principal, $address, $destination, $values, $comments, $primary, $bulkRequestId, $copiedFromAliasId),
+            fn (): array => $this->store($principal, $address, $destination, $values, $comments, $bulkRequestId, $copiedFromAliasId),
             3,
         ));
 
@@ -105,9 +106,22 @@ class AliasCreator
      * @param  array{public_comment: string|null, private_comment: string|null}  $comments
      * @return array{int, GroupwareOutcome}
      */
-    private function store(Principal $principal, AliasAddress $address, AliasDestination $destination, array $values, array $comments, string $primary, ?string $bulkRequestId, ?int $copiedFromAliasId): array
+    private function store(Principal $principal, AliasAddress $address, AliasDestination $destination, array $values, array $comments, ?string $bulkRequestId, ?int $copiedFromAliasId): array
     {
-        $this->limit->lockPrimaryDomain($primary);
+        $target = DB::table('alias_domain')->where('alias_domain', $address->domain)->sharedLock()->value('target_domain');
+        $primary = $target ?? $address->domain;
+        if ($copiedFromAliasId !== null) {
+            $source = AliasUpdater::lockedRow($principal, $copiedFromAliasId);
+            if ($target !== $source->domain) {
+                throw new NotFoundHttpException('The alias domain does not exist.');
+            }
+        }
+
+        if ($this->limit->lockPrimaryDomain($primary) === null || ! app(DomainAccessLock::class)->includingAliases($principal, $address->domain)) {
+            $violations = new FieldViolations;
+            $violations->add('address', 'notFound', ['resource' => 'domain'], 'The domain does not exist.');
+            $violations->throwIfAny();
+        }
         $this->availability->assertFree($address->address);
         $this->limit->assertRoom($primary, 1);
 

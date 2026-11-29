@@ -14,6 +14,7 @@ use App\Exceptions\OutcomeUnknown;
 use App\Services\Accounts\AccountGeneration;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\LegacyFactorAccountGuard;
+use App\Services\Domains\DomainAccessLock;
 use App\Services\Groupware\SogoDirectory;
 use App\Services\RateLimits\RateLimitStore;
 use App\Services\SyncJobs\SyncSourceAccountLifecycle;
@@ -62,12 +63,12 @@ class MailboxDeleter
 
     public function delete(Principal $principal, string $address, ?string $ifMatch, ?string $bulkRequestId = null, bool $deferFlush = false): void
     {
-        $this->lock->run([$address], function () use ($principal, $address, $ifMatch, $bulkRequestId): void {
+        $this->lock->run([$address], fn () => app(DomainAccessLock::class)->duringMailboxChange($principal, $address, function () use ($principal, $address, $ifMatch, $bulkRequestId): void {
             $row = $this->checkedRow($address, $ifMatch, false);
             $this->store->ping();
             $this->cleanupMaildir((string) $row->domain, (string) $row->local_part);
             $this->removeRows($principal, $address, $ifMatch, $bulkRequestId);
-        });
+        }));
 
         // Feature 007 (research R11): every impersonation of the deleted mailbox ends, also when a
         // mailbox with the same address is created within the same second.

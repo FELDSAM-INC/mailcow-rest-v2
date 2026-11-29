@@ -86,6 +86,7 @@ services:
       # groupware cache on mailcow-network, and the FeldHost ISPConfig DKIM publication (off by
       # default; the password is passed through from mailcow.conf, never written here).
       - RESTV2_DOCKERAPI_URL=${RESTV2_DOCKERAPI_URL:-https://dockerapi:443}
+      - RESTV2_DOCKERAPI_CA_FILE=${RESTV2_DOCKERAPI_CA_FILE:-}
       - RESTV2_MEMCACHED_HOST=${RESTV2_MEMCACHED_HOST:-memcached}
       - RESTV2_MEMCACHED_PORT=${RESTV2_MEMCACHED_PORT:-11211}
       - RESTV2_DEFAULT_DKIM_SELECTOR=${RESTV2_DEFAULT_DKIM_SELECTOR:-dkim}

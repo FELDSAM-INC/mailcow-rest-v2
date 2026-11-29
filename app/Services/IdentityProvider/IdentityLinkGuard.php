@@ -17,6 +17,9 @@ final class IdentityLinkGuard
         if ($externalId === null || $externalId === '' || strlen($externalId) > 255) {
             return false;
         }
+        if (DB::table('identity_link')->where('username', $username)->where('idp_disabled', '<>', 0)->exists()) {
+            return false;
+        }
         $owner = DB::table('identity_link')->where('provider', $provider)->where('external_id', $externalId)->value('username');
 
         return $owner === null || strcasecmp((string) $owner, $username) === 0;
@@ -38,11 +41,14 @@ final class IdentityLinkGuard
                     return false;
                 }
                 $link = DB::table('identity_link')->where('username', $username)->lockForUpdate()->first();
+                if ($link !== null && (int) $link->idp_disabled !== 0) {
+                    return false;
+                }
                 if ($link !== null && $link->provider === $provider && $link->external_id !== null) {
-                    return (int) $link->idp_disabled === 0 && hash_equals((string) $link->external_id, (string) $externalId);
+                    return hash_equals((string) $link->external_id, (string) $externalId);
                 }
                 DB::table('identity_link')->updateOrInsert(['username' => $username], [
-                    'provider' => $provider, 'external_id' => $externalId, 'idp_disabled' => 0, 'missing_since' => null,
+                    'provider' => $provider, 'external_id' => $externalId, 'missing_since' => null,
                 ]);
 
                 return true;

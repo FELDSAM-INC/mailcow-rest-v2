@@ -88,7 +88,8 @@ class ProviderPasswordVerifier
 
         $user = $users[0] ?? null;
 
-        if (! is_array($user)) {
+        if (count($users) !== 1 || ! is_array($user) || ($user['enabled'] ?? null) !== true
+            || ! is_string($user['email'] ?? null) || strcasecmp($user['email'], $username) !== 0) {
             return ProviderVerification::unknownUser();
         }
 

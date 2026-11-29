@@ -4,6 +4,7 @@ namespace Tests\Feature\IdentityProvider;
 
 use App\Casts\MailcowDateTime;
 use App\Models\Mailcow\SchemaVersion;
+use App\Services\IdentityProvider\IdentityLinkGuard;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\IdentityProvider\IdentityProviderTestHelpers;
 use Tests\TestCase;
@@ -64,6 +65,7 @@ class IdentitySyncTest extends TestCase
         $this->mailcow()->mailbox('carl@example.org', authsource: 'ldap');
         DB::table('identity_link')->insert(['username' => 'carl@example.org', 'provider' => 'ldap', 'external_id' => 'old-id', 'idp_disabled' => 1, 'missing_since' => '2026-11-06 12:00:00']);
         $this->patchMerge('/api/v2/identity-provider/synchronisation', ['idAttribute' => 'entryUUID'], $this->csrf())->assertOk();
+        $this->assertFalse(app(IdentityLinkGuard::class)->verify('ldap', 'carl@example.org', 'id-in-new-namespace'));
         $this->assertDatabaseHas('identity_link', ['username' => 'carl@example.org', 'external_id' => null, 'idp_disabled' => 1, 'missing_since' => '2026-11-06 12:00:00']);
     }
 

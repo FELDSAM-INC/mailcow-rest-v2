@@ -53,6 +53,17 @@ class KeycloakPasswordSignInTest extends TestCase
         $this->assertSame(['Bearer service-token'], $lookup['headers']['Authorization']);
     }
 
+    public function test_only_an_explicitly_enabled_matching_keycloak_user_can_sign_in(): void
+    {
+        $user = IdentityProviderFixtures::keycloakUser('anna@example.org', MailcowRows::hash('SSHA512', 'fixture-password'));
+        unset($user['enabled']);
+        $provider = FakeOidcProvider::install()->tokenIssued('client_credentials', 'service-token', null);
+        foreach ([$user + ['enabled' => false], $user, array_replace($user, ['enabled' => true, 'email' => 'other@example.org'])] as $record) {
+            $provider->introspection(true)->users([$record]);
+            $this->passwordSignIn('anna@example.org', 'fixture-password')->assertUnauthorized();
+        }
+    }
+
     public function test_an_expired_service_token_is_renewed_once(): void
     {
         $this->mailcow()->identityProviderRows(['access_token' => 'cached']);

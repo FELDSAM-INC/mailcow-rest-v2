@@ -146,9 +146,9 @@ The CI artifact retention is 7 days (14 days for release image evidence).
 
 Before moving `latest` or version tags, the publishing job scans both architectures of the candidate
 image **by digest**. It then promotes that same manifest, retaining build provenance and SBOM attestations.
-The temporary `scan-*` tag is a candidate, not a supported release. A failing scan leaves existing
-release tags untouched. Weekly scans recheck the current `latest` image; pinned older previews must
-also be scanned before recommending them for continued use.
+The combined candidate stays in a runner-local registry until both platform scans pass.
+Weekly scans recheck the current `latest` image. Recheck pinned older previews before recommending
+them for continued use.
 
 ## Authenticated runtime testing
 
@@ -228,13 +228,12 @@ security-floor update does not recompile PHP extensions. Composer installs depen
 Only runtime source files are copied into the application image. OpenAPI/Swagger assets
 run on the build host's architecture, and their tools are cached before contract inputs.
 
-Trusted main/tag runs first push provisional `scan-*` images. Each native image job scans
-and exercises its exact digest, then uploads that digest as a platform-specific workflow
-artifact. The publishing job assembles those existing platform images; it does not build
-again. All existing application/security gates must pass, and both architectures of the
-assembled index are scanned again before `latest`, SHA, or version tags are promoted.
-Pull requests and non-publishing runs load and check images locally without registry login
-or pushes. ARM64 uses the separately checksum-pinned Trivy binary; severity policy and
+Native jobs test images locally with read-only permissions. Trusted builds retain the exact
+OCI archives, including provenance and SBOM attestations, as short-lived Actions artifacts.
+Once the application and security checks pass, the publisher assembles those archives in
+a registry bound to the runner's loopback interface. It scans both architectures by digest,
+then copies the same index and attestations to GHCR. Each platform builds once.
+ARM64 uses the separately checksum-pinned Trivy binary; severity policy and
 complete reports/SBOMs are unchanged.
 
 The first run after changing cache scopes is cold. Later runs reuse unchanged layers.
@@ -295,10 +294,8 @@ renewal and lifted restrictions preserve it. The UI includes it in cache and pen
 ownership, so another tab's replacement session clears earlier private state and cannot replay
 an earlier session's write. API-key identities omit this browser-session reference.
 
-PR/non-publishing image jobs request only `contents: read`. Separate main/release-tag jobs hold
-`packages: write`, and publication still waits for quality, contract/build, image and security
-gates. Both jobs reuse the same native-platform matrix and build/check steps through YAML
-anchors, retaining per-platform caches without duplicating the build implementation.
+The publisher alone receives `packages: write` on trusted main or release-tag events.
+Image builds on all events use the same native matrix and per-platform caches.
 
 ### Quarantine text and SMTP credential boundaries
 

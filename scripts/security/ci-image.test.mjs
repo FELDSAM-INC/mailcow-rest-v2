@@ -9,42 +9,57 @@ function job(name) {
   assert.ok(block, `Missing ${name} job`)
   return block
 }
-function enabled(name, event, ref) {
-  const condition = job(name).match(/^    if: >-\n((?:      .*\n)+)/m)?.[1].trim()
-  assert.ok(condition, `${name} must have an event/ref gate`)
-  return runInNewContext(`(${condition})`, {
-    github: { event_name: event, ref },
-    startsWith: (value, prefix) => value.startsWith(prefix),
-  }, { timeout: 100 })
+function enabled(event, ref, overrides = {}) {
+  const publish = job('publish')
+  const condition = publish.match(/^    if: >-\n((?:      .*\n)+)/m)?.[1].trim()
+  assert.ok(condition)
+  const required = publish.match(/needs: \[([^\]]+)\]/)[1].split(', ')
+  const needs = Object.fromEntries(required.map((name) => [name, { result: overrides[name] ?? 'success' }]))
+  return runInNewContext(
+    `(${condition})`,
+    { github: { event_name: event, ref }, needs, cancelled: () => false, startsWith: (v, p) => v.startsWith(p) },
+    { timeout: 100 },
+  )
 }
 
-test('PR checks have read-only contents permission and no package authority', () => {
-  const permissions = job('image').split('    permissions:\n')[1]?.split('    strategy:')[0]
-  assert.equal(permissions?.trim(), 'contents: read')
-  for (const event of ['pull_request', 'pull_request_target']) {
+test('all native builds have read-only permissions and preserve per-platform caches', () => {
+  const native = job('image')
+  assert.equal(native.split('    permissions:\n')[1].split('    strategy:')[0].trim(), 'contents: read')
+  assert.doesNotMatch(native, /login-action|packages: write|push: true|type=registry/)
+  assert.match(native, /type=oci,dest=/)
+  assert.match(native, /type=docker/)
+  assert.match(native, /cache-to: type=gha,scope=[^\n]+matrix.arch/)
+  assert.ok(native.indexOf('Scan the platform image') < native.indexOf('Retain the tested OCI archive'))
+  assert.match(native, /if-no-files-found: error/)
+  assert.equal(workflow.match(/packages: write/g)?.length, 1)
+})
+
+test('only trusted main and release events can publish packages', () => {
+  for (const event of ['pull_request', 'pull_request_target', 'schedule']) {
     for (const ref of ['refs/pull/1/merge', 'refs/heads/main', 'refs/tags/v0.1.0-preview.5']) {
-      assert.equal(enabled('image', event, ref), true)
-      assert.equal(enabled('image-publish', event, ref), false)
-      assert.equal(enabled('publish', event, ref), false)
+      assert.equal(enabled(event, ref), false)
     }
   }
-})
-test('package writers run only on trusted main/tag publication events', () => {
-  for (const name of ['image-publish', 'publish']) {
-    assert.match(job(name), /packages: write/)
-    assert.equal(enabled(name, 'workflow_dispatch', 'refs/heads/contributor'), false)
-    for (const event of ['push', 'workflow_dispatch']) {
-      for (const ref of ['refs/heads/main', 'refs/tags/v0.1.0-preview.5']) {
-        assert.equal(enabled(name, event, ref), true)
-        assert.equal(enabled('image', event, ref), false)
-      }
-    }
+  for (const event of ['push', 'workflow_dispatch']) {
+    assert.equal(enabled(event, 'refs/heads/contributor'), false)
+    assert.equal(enabled(event, 'refs/heads/main'), true)
+    assert.equal(enabled(event, 'refs/tags/v0.1.0-preview.5'), true)
   }
 })
-test('PR and publication builds share steps and native-platform cache inputs', () => {
-  assert.match(job('image'), /steps: &image_steps/)
-  assert.match(job('image'), /strategy: &image_strategy/)
-  assert.match(job('image-publish'), /steps: \*image_steps/)
-  assert.match(job('image-publish'), /strategy: \*image_strategy/)
-  assert.match(job('publish'), /needs: \[[^\n]*image-publish/)
+
+test('the sole package writer scans the assembled index before logging into GHCR', () => {
+  const publish = job('publish')
+  assert.match(publish, /packages: write/)
+  assert.match(publish, /127\.0\.0\.1:5000:5000/)
+  assert.doesNotMatch(publish, /build-push-action|:scan-/)
+  const scan = publish.indexOf('--platform linux/arm64')
+  assert.ok(scan > publish.indexOf('--platform linux/amd64'))
+  assert.ok(publish.indexOf('docker/login-action@') > scan)
+  assert.match(publish, /skopeo copy --all --preserve-digests --src-tls-verify=false "docker:\/\/\$IMAGE_REFERENCE" "docker:\/\/\$tag"/)
+})
+
+test('publication depends on successful contract, quality, schema tests, image and security jobs', () => {
+  assert.match(job('publish'), /needs: \[contract, quality, tests, image, security\]/)
+  const condition = job('publish').match(/^    if: >-\n((?:      .*\n)+)/m)[1]
+  assert.doesNotMatch(condition, /always\(\)|!cancelled\(\)/)
 })

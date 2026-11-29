@@ -344,3 +344,11 @@ changes or jobs created through the legacy UI. The runner is upstream mailcow co
 repository; these checks do not establish its deployed egress policy. Custom parameters remain
 validated against the allowed options, and changing a stored credential's endpoint requires
 password re-entry.
+
+## Passkey enrollment
+
+A user can add a passkey within five minutes of signing in. The API checks the
+original server-side sign-in time both when issuing options and when saving a
+credential, including during required second-factor setup. Ordinary session use
+and renewal do not extend this window. After it expires, sign out and sign in
+again to add a passkey.

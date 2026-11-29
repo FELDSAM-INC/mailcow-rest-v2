@@ -219,6 +219,21 @@ class PasskeyRegistrationTest extends TestCase
         $this->assertSame(1, DB::table('fido2')->where('username', 'admin')->count());
     }
 
+    public function test_registration_requires_a_recent_sign_in_when_issuing_and_using_options(): void
+    {
+        $this->mailcow()->admin('admin', 'x');
+        $this->signInAs('admin', Role::Admin);
+        $this->travel(4)->minutes();
+        $options = $this->registrationOptions()->assertOk()->json('data.publicKey');
+        $this->travel(2)->minutes();
+        $this->register($this->authenticator->attest($options, self::HOST))
+            ->assertUnauthorized()->assertJsonPath('type', '/api/v2/problems/sign-in-expired');
+        $this->registrationOptions()->assertUnauthorized()->assertJsonPath('type', '/api/v2/problems/sign-in-expired');
+        $this->assertDatabaseCount('fido2', 0);
+        $this->signInAs('admin', Role::Admin);
+        $this->registrationOptions()->assertOk();
+    }
+
     public function test_options_expire_after_five_minutes(): void
     {
         $this->mailcow()->admin('admin', 'x');

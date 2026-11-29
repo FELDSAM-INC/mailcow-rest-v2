@@ -37,6 +37,8 @@ use Throwable;
  */
 class PasskeyService
 {
+    private const ENROLLMENT_LOGIN_WINDOW_SECONDS = 300;
+
     /** Sort values of `listPasskeys` and their columns. */
     public const SORT_COLUMNS = ['registeredAt' => 'created', 'name' => 'friendlyName'];
 
@@ -57,6 +59,7 @@ class PasskeyService
      */
     public function issueRegistrationOptions(Request $request, Principal $principal): array
     {
+        $this->requireRecentSignIn($principal);
         $this->owners->assertUnambiguous($principal->username);
         $excluded = DB::table('fido2')->where('username', $principal->username)->pluck('credentialId')->map(fn (mixed $id): string => (string) $id)->all();
         $server = $this->webauthn->make($request);
@@ -83,6 +86,7 @@ class PasskeyService
             $this->refuseRegistration($principal);
         }
 
+        $this->requireRecentSignIn($principal);
         $response = (array) ($credential['response'] ?? []);
 
         try {
@@ -237,6 +241,15 @@ class PasskeyService
         }
 
         return $passkey;
+    }
+
+    private function requireRecentSignIn(Principal $principal): void
+    {
+        $now = CarbonImmutable::now('UTC')->getTimestamp();
+        $signedIn = $principal->signedInAt?->getTimestamp();
+        if ($signedIn === null || $signedIn > $now || $now - $signedIn >= self::ENROLLMENT_LOGIN_WINDOW_SECONDS) {
+            throw new ProblemException(ProblemType::SignInExpired, 'Sign in again before adding a passkey.');
+        }
     }
 
     /**

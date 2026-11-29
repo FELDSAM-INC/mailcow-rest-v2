@@ -38,7 +38,9 @@ post:
     A username shared by administrator and mailbox accounts is refused with `forbidden`.
 
     Needs a full session, or a session restricted only by `secondFactorSetup`, which the
-    registration lifts immediately. Not available to API keys or during a pending sign-in.
+    registration lifts immediately. Both issuing options and completing enrollment require a
+    sign-in within the preceding five minutes. An older session receives `401 sign-in-expired`.
+    Not available to API keys or during a pending sign-in.
   security:
     - sessionCookie: []
       csrfToken: []

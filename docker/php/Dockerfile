@@ -53,8 +53,9 @@ RUN set -eux; \
 # not invalidate the expensive PHP compilation layers above (CVE-2026-115557).
 ARG PYTHON_MIN_VERSION=3.14.10-r0
 ARG LIBEXPAT_MIN_VERSION=2.10.0-r0
+ARG LIBXML2_MIN_VERSION=2.13.9-r5
 RUN set -eux; \
-    apk add --no-cache "python3>=${PYTHON_MIN_VERSION}" "libexpat>=${LIBEXPAT_MIN_VERSION}" \
+    apk add --no-cache "python3>=${PYTHON_MIN_VERSION}" "libexpat>=${LIBEXPAT_MIN_VERSION}" "libxml2>=${LIBXML2_MIN_VERSION}" \
         py3-jinja2 py3-markupsafe py3-html2text; \
     python3 -I -c "import re, json, jinja2.sandbox, html2text"
 

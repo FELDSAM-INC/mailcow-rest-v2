@@ -10,6 +10,7 @@ use App\Services\Identity\IdentityService;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final class SourceScope
 {
@@ -23,38 +24,59 @@ final class SourceScope
         }
     }
 
-    public function query(Principal $actor): Builder
+    public function query(Principal $actor, ?string $mailbox = null): Builder
     {
         $query = DB::table('imapsync_source as s')->select('s.*');
-        if ($actor->role === Role::Admin) {
-            return $query;
+        if ($mailbox !== null) {
+            $target = $this->mailboxQuery($actor, $mailbox)->first(['username', 'domain']) ?? throw new NotFoundHttpException;
+            $username = $target->username;
+            $domains = [$target->domain];
+            $manager = false;
+        } else {
+            if ($actor->role === Role::Admin) {
+                return $query;
+            }
+            $assigned = $this->identity->scope($actor);
+            $username = $actor->username;
+            $manager = $actor->role === Role::DomainAdmin;
+            $domains = $manager ? $assigned->domains : [$assigned->domain];
         }
-        $assigned = $this->identity->scope($actor);
-        $domains = $actor->role === Role::MailboxUser ? [$assigned->domain] : $assigned->domains;
 
-        return $query->where(function (Builder $q) use ($actor, $domains): void {
-            $q->where('s.created_by', $actor->username)->orWhere('s.scope', 'all');
+        return $query->where(function (Builder $q) use ($username, $manager, $domains, $mailbox, $actor): void {
+            $q->where('s.created_by', $username)->orWhere('s.scope', 'all');
             $q->orWhere(function (Builder $q) use ($domains): void {
                 $q->where('s.scope', 'domain')->whereExists(fn (Builder $t) => $t->selectRaw('1')->from('imapsync_source_domain as d')
                     ->whereColumn('d.source_id', 's.id')->whereIn('d.domain', $domains));
             });
-            $q->orWhere(function (Builder $q) use ($actor, $domains): void {
-                $q->where('s.scope', 'user')->whereExists(function (Builder $t) use ($actor, $domains): void {
+            $q->orWhere(function (Builder $q) use ($username, $manager, $domains): void {
+                $q->where('s.scope', 'user')->whereExists(function (Builder $t) use ($username, $manager, $domains): void {
                     $t->selectRaw('1')->from('imapsync_source_user as u')->whereColumn('u.source_id', 's.id');
-                    if ($actor->role === Role::MailboxUser) {
-                        $t->where('u.username', $actor->username);
+                    if (! $manager) {
+                        $t->where('u.username', $username);
                     } else {
                         $t->whereIn('u.username', DB::table('mailbox')->select('username')->whereIn('domain', $domains));
                     }
                 });
             });
-            if ($actor->role === Role::DomainAdmin) {
+            // A manager can use their own private connection for a migration. Explicit targets still take precedence.
+            if ($mailbox !== null && $actor->role !== Role::MailboxUser) {
+                $q->orWhere(function (Builder $q) use ($actor): void {
+                    $q->where('s.created_by', $actor->username)->where('s.scope', 'user')
+                        ->whereNotExists(fn (Builder $t) => $t->selectRaw('1')->from('imapsync_source_user as u')->whereColumn('u.source_id', 's.id'));
+                });
+            }
+            if ($manager) {
                 $q->orWhereIn('s.created_by', DB::table('mailbox')->select('username')->whereIn('domain', $domains));
             }
         });
     }
 
     public function mailbox(Principal $actor, string $mailbox): bool
+    {
+        return $this->mailboxQuery($actor, $mailbox)->exists();
+    }
+
+    private function mailboxQuery(Principal $actor, string $mailbox): Builder
     {
         $query = DB::table('mailbox')->where('username', $mailbox)->where('kind', '');
         if ($actor->role === Role::MailboxUser) {
@@ -63,7 +85,7 @@ final class SourceScope
             $query->whereIn('domain', $this->identity->scope($actor)->domains);
         }
 
-        return $query->exists();
+        return $query;
     }
 
     public function domain(Principal $actor, string $domain): bool

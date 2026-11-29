@@ -64,6 +64,37 @@ class SyncSourcesTest extends TestCase
         $this->postJson('/api/v2/sync-sources', ['name' => 'Invalid', 'remoteHost' => 'imap.example.net', 'remotePort' => 993, 'scope' => 'all'], $this->csrf())->assertForbidden();
     }
 
+    public function test_job_picker_and_writes_use_the_target_mailbox_visibility(): void
+    {
+        $this->modern();
+        $this->syncMailbox('bob@example.org');
+        $global = $this->create(['name' => 'Global', 'scope' => 'all']);
+        $this->create(['name' => 'Domain', 'scope' => 'domain', 'domains' => ['example.org']]);
+        $bob = $this->create(['name' => 'Bob', 'users' => ['bob@example.org']]);
+        $this->asSyncUser();
+        $this->create(['name' => 'Alice private']);
+        $this->asAdmin();
+
+        $uri = '/api/v2/sync-sources?mailbox=alice@example.org';
+        $this->getJson($uri.'&limit=2&offset=1')->assertOk()->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('data.0.name', 'Domain')->assertJsonPath('data.1.name', 'Global');
+        $this->getJson($uri.'&q=Bob')->assertOk()->assertJsonPath('meta.total', 0);
+        $this->getJson('/api/v2/sync-sources?q=Bob')->assertOk()->assertJsonPath('data.0.id', $bob['id']);
+        $body = ['mailbox' => 'alice@example.org', 'remoteUser' => 'remote', 'remotePassword' => 'secret'];
+        $this->createSyncJob($body + ['sourceId' => $bob['id']])->assertUnprocessable();
+        $job = $this->createSyncJob($body + ['sourceId' => $global['id']])->assertCreated()->json('data');
+        $this->patchSyncJob($job['id'], ['sourceId' => $bob['id'], 'remotePassword' => 'secret'])->assertUnprocessable();
+        $this->assertDatabaseHas('imapsync', ['id' => $job['id'], 'source_id' => $global['id']]);
+        $this->create(['name' => 'Admin private']);
+        $this->getJson($uri.'&q=Admin')->assertOk()->assertJsonPath('data.0.name', 'Admin private');
+        $this->asDomainAdmin(['example.org']);
+        $this->getJson($uri)->assertOk()->assertJsonPath('meta.total', 3);
+        $this->getJson('/api/v2/sync-sources?mailbox=foreign@other.org')->assertNotFound();
+        $this->asSyncUser();
+        $this->getJson($uri)->assertOk()->assertJsonPath('meta.total', 3);
+        $this->getJson('/api/v2/sync-sources?mailbox=bob@example.org')->assertNotFound();
+    }
+
     public function test_versions_cover_targets_and_secret_fields_but_not_cron_tokens(): void
     {
         $this->modern();

@@ -12,6 +12,7 @@ use App\Support\Http\ListQuery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 class SyncSourceController extends Controller
 {
@@ -22,7 +23,11 @@ class SyncSourceController extends Controller
         $actor = RequestContext::requirePrincipal($request);
         $this->scope->authorize($actor);
         $list = ListQuery::fromRequest($request, ['id' => 's.id', 'name' => 's.name', 'remoteHost' => 's.host1', 'scope' => 's.scope', 'active' => 's.active'], 'name');
-        $query = $list->applySearch($this->scope->query($actor), ['s.name', 's.host1', 's.description']);
+        $mailbox = $request->query('mailbox');
+        if ($request->query->has('mailbox') && (! is_string($mailbox) || trim($mailbox) === '' || strlen($mailbox) > 255)) {
+            throw new BadRequestHttpException('A mailbox address is required.');
+        }
+        $query = $list->applySearch($this->scope->query($actor, $mailbox), ['s.name', 's.host1', 's.description']);
 
         return response()->json($list->paginate($query, fn ($row): array => $this->reader->present($row, $actor), 's.id'));
     }

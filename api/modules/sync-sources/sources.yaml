@@ -61,6 +61,17 @@ get:
   - $ref: ../../components/parameters/Order.yaml
   - $ref: ../../components/parameters/Search.yaml
   - in: query
+    name: mailbox
+    description: |
+      Limit the list to sources available to the destination mailbox through ownership,
+      global sharing, its domain or explicit mailbox selection. A manager may also
+      select their own private source with no assigned mailboxes. The mailbox must
+      be in the caller's scope. Omit this filter for the source management list.
+    schema:
+      type: string
+      minLength: 1
+      maxLength: 255
+  - in: query
     name: sort
     schema:
       type: string

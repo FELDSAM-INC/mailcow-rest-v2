@@ -8,7 +8,6 @@ use App\Exceptions\ValidationProblemException;
 use App\Http\Requests\Api\V2\ApiFormRequest;
 use App\Models\Mailcow\SchemaVersion;
 use App\Models\Mailcow\SyncJob;
-use App\Services\SyncSources\SourceReader;
 use App\Services\SyncSources\SourceScope;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -16,7 +15,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 /** Validates attaching an existing source without redirecting a stored password or borrowing another mailbox's token. */
 final class SyncJobConnection
 {
-    public function __construct(private readonly SourceScope $scope, private readonly SourceReader $reader) {}
+    public function __construct(private readonly SourceScope $scope) {}
 
     /** @param array<string, mixed> $members
      * @return array<string, mixed>
@@ -39,7 +38,10 @@ final class SyncJobConnection
             return $members;
         }
         $this->scope->authorize($actor);
-        $source = $this->reader->row((int) $members['sourceId'], $actor);
+        $source = $this->scope->query($actor, $mailbox)->where('s.id', $members['sourceId'])->first();
+        if ($source === null) {
+            $this->invalid('sourceId', 'notEligible', 'The source is unavailable for the target mailbox.');
+        }
         if (! $source->active) {
             $this->invalid('sourceId', 'notEligible', 'The source is inactive.');
         }

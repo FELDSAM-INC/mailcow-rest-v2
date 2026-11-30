@@ -5,6 +5,7 @@ namespace Tests\Feature\AliasDomains;
 use App\Audit\AuditEventType;
 use App\Models\AuditEvent;
 use App\Services\Audit\AuditLogger;
+use App\Services\Domains\DomainAccessLock;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Tests\Support\Aliases\AliasTestHelpers;
@@ -48,6 +49,15 @@ class CreateAliasDomainTest extends TestCase
         $this->assertSame($response->json('data.creationReport'), $record->details['creationReport']);
         $this->assertSame('example.org', $record->details['values']['targetDomain']);
         $this->assertSame('aliasDomainCreation', $this->auditOf('dkimKeyGeneration')[0]->details['trigger']);
+    }
+
+    public function test_the_write_requires_the_current_target_assignment(): void
+    {
+        $this->asDomainAdmin(['example.org'], 'reseller', ['alias_domains' => 1]);
+        $this->mock(DomainAccessLock::class)->shouldReceive('primary')->once()->andReturn(false);
+
+        $this->postJson('/api/v2/alias-domains', ['name' => 'new.example', 'targetDomain' => 'example.org'], $this->csrf())->assertUnprocessable();
+        $this->assertDatabaseMissing('alias_domain', ['alias_domain' => 'new.example']);
     }
 
     public function test_the_alias_domains_flag_is_checked_before_an_invalid_body(): void

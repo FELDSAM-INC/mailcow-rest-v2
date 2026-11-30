@@ -3,6 +3,7 @@
 namespace App\Services\AliasDomains;
 
 use App\Auth\Principal;
+use App\Services\Domains\DomainAccessLock;
 use App\Services\Domains\DomainScope;
 use App\Support\Domain\DomainName;
 use App\Support\Http\FieldViolations;
@@ -19,7 +20,7 @@ class AliasDomainRules
     public function __construct(private readonly DomainScope $scope) {}
 
     /** The normalised target, or null after recording its violation. */
-    public function target(Principal $principal, mixed $raw, FieldViolations $violations): ?string
+    public function target(Principal $principal, mixed $raw, FieldViolations $violations, bool $lockForWrite = false): ?string
     {
         $name = is_string($raw) ? DomainName::normalizeValid($raw) : null;
 
@@ -37,13 +38,16 @@ class AliasDomainRules
             return null;
         }
 
-        if ($this->scope->resolve($principal, $name) === null) {
+        $domain = DB::table('domain')->where('domain', $name)->when($lockForWrite, fn ($query) => $query->lockForUpdate())->first(['backupmx']);
+        $inScope = $lockForWrite ? app(DomainAccessLock::class)->primary($principal, $name) : $this->scope->resolve($principal, $name) !== null;
+
+        if ($domain === null || ! $inScope) {
             $violations->add('targetDomain', 'notFound', ['resource' => 'domain'], 'The domain does not exist.');
 
             return null;
         }
 
-        if ((int) DB::table('domain')->where('domain', $name)->value('backupmx') === 1) {
+        if ((int) $domain->backupmx === 1) {
             $violations->add('targetDomain', 'notEligible', ['kind' => 'relayDomain'], 'A relay (backup MX) domain cannot be the target of an alias domain.');
 
             return null;

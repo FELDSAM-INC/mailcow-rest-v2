@@ -59,13 +59,13 @@ class IdentityService
      *
      * @return array<string, bool> contract name => granted
      */
-    public function permissions(Principal $principal): array
+    public function permissions(Principal $principal, bool $lockForWrite = false): array
     {
         // Feature 007 (FR-046, research R18): an impersonator's flags, as legacy acl('to_session')
         // computes them with `dual-login`: an administrator has every flag; a domain administrator
         // every mailbox user flag, its own values overriding the overlapping ones.
         if ($principal->impersonator !== null) {
-            return $this->permissions($principal->impersonator);
+            return $this->permissions($principal->impersonator, $lockForWrite);
         }
 
         $flags = [];
@@ -79,7 +79,7 @@ class IdentityService
         }
 
         if ($principal->role === Role::DomainAdmin) {
-            $row = (array) (DaAcl::query()->whereKey($principal->username)->toBase()->first() ?? $this->daAclDefaults());
+            $row = (array) (DaAcl::query()->whereKey($principal->username)->toBase()->when($lockForWrite, fn ($query) => $query->sharedLock())->first() ?? $this->daAclDefaults());
 
             foreach (PermissionFlag::cases() as $flag) {
                 $column = $flag->daAclColumn();
@@ -89,7 +89,7 @@ class IdentityService
             return $flags;
         }
 
-        $row = (array) (UserAcl::query()->whereKey($principal->username)->toBase()->first() ?? []);
+        $row = (array) (UserAcl::query()->whereKey($principal->username)->toBase()->when($lockForWrite, fn ($query) => $query->sharedLock())->first() ?? []);
 
         foreach (PermissionFlag::cases() as $flag) {
             $column = $flag->userAclColumn();

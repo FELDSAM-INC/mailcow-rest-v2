@@ -78,12 +78,7 @@ class AliasDomainCreator
 
         $rateLimit = is_array($input['rateLimit'] ?? null) ? $input['rateLimit'] : null;
 
-        if ($rateLimit !== null && $principal->role !== Role::Admin && ! ($this->identity->permissions($principal)[PermissionFlag::Ratelimit->value] ?? false)) {
-            throw new ProblemException(ProblemType::AttributeNotPermitted, 'An initial rate limit needs the ratelimit permission.', [
-                'attributes' => ['rateLimit'],
-                'requiredFlags' => ['rateLimit' => PermissionFlag::Ratelimit->value],
-            ]);
-        }
+        $this->creationPermissions($principal, $rateLimit !== null);
 
         $values = [
             'targetDomain' => $target,
@@ -107,6 +102,27 @@ class AliasDomainCreator
         return new AliasDomainCreation($name, $report);
     }
 
+    /** @return array<string, bool> */
+    private function creationPermissions(Principal $principal, bool $setsRateLimit, bool $lockForWrite = false): array
+    {
+        if ($principal->role === Role::Admin) {
+            return [];
+        }
+
+        $flags = $this->identity->permissions($principal, $lockForWrite);
+        if (! ($flags[PermissionFlag::AliasDomains->value] ?? false)) {
+            throw new PermissionFlagRequiredException([PermissionFlag::AliasDomains]);
+        }
+        if ($setsRateLimit && ! ($flags[PermissionFlag::Ratelimit->value] ?? false)) {
+            throw new ProblemException(ProblemType::AttributeNotPermitted, 'An initial rate limit needs the ratelimit permission.', [
+                'attributes' => ['rateLimit'],
+                'requiredFlags' => ['rateLimit' => PermissionFlag::Ratelimit->value],
+            ]);
+        }
+
+        return $flags;
+    }
+
     /**
      * The atomic part: the row and its domain map entry, with the pending audit record.
      *
@@ -119,7 +135,10 @@ class AliasDomainCreator
         try {
             return DB::transaction(function () use ($principal, $name, $values, &$undo): string {
                 $undo = null;
-                DB::table('domain')->where('domain', $values['targetDomain'])->lockForUpdate()->first(['domain']);
+                $violations = new FieldViolations;
+                $this->rules->target($principal, $values['targetDomain'], $violations, lockForWrite: true);
+                $violations->throwIfAny();
+                $flags = $this->creationPermissions($principal, $values['rateLimit'] !== null, lockForWrite: true);
 
                 if (DB::table('alias_domain')->where('alias_domain', $name)->lockForUpdate()->exists()) {
                     throw self::exists($name, 'aliasDomain');
@@ -135,7 +154,7 @@ class AliasDomainCreator
                     if ((clone $grants)->whereNotIn('logged_in_as', clone $owned)->lockForUpdate()->exists()) {
                         throw new ProblemException(ProblemType::Forbidden, 'An administrator must create this alias domain because its sender-permission cleanup exceeds your scope.');
                     }
-                    if (! ($this->identity->permissions($principal)[PermissionFlag::ExtendSenderAcl->value] ?? false)) {
+                    if (! ($flags[PermissionFlag::ExtendSenderAcl->value] ?? false)) {
                         if ((clone $grants)->exists()) {
                             throw new PermissionFlagRequiredException([PermissionFlag::ExtendSenderAcl]);
                         }

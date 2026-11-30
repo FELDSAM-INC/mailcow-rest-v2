@@ -2,6 +2,8 @@
 
 namespace App\Clients\Lmtp;
 
+use App\Clients\Smtp\ReplySizeLimit;
+
 /**
  * LMTP over TCP to Dovecot's local delivery (feature 013 research R18), the target of legacy's
  * sys_mail() (`dovecot-mailcow`, port 24): the `220` greeting, `LHLO <MAILCOW_HOSTNAME>`, then per
@@ -134,7 +136,7 @@ class SocketLmtpClient implements LmtpClient
      */
     private function reply(): array
     {
-        $text = [];
+        $limit = new ReplySizeLimit;
 
         do {
             if ($this->socket === null || $this->remaining() <= 0) {
@@ -150,16 +152,19 @@ class SocketLmtpClient implements LmtpClient
                 throw new LmtpConnectionFailed($meta['timed_out'] ? 'timeout waiting for the reply' : 'the connection was closed');
             }
 
+            if (! $limit->accepts($line)) {
+                throw new LmtpConnectionFailed('reply exceeded the size limit');
+            }
+
             $line = rtrim($line, "\r\n");
 
             if (preg_match('/^(\d{3})([ -])(.*)$/', $line, $m) !== 1) {
                 throw new LmtpConnectionFailed('unexpected reply: '.substr($line, 0, 200));
             }
 
-            $text[] = $m[3];
         } while ($m[2] === '-');
 
-        return [intdiv((int) $m[1], 100), (int) $m[1], (string) end($text)];
+        return [intdiv((int) $m[1], 100), (int) $m[1], $m[3]];
     }
 
     /**

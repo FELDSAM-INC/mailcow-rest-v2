@@ -25,10 +25,10 @@ class SocketMemcachedFlusher implements MemcachedFlusher
 
         stream_set_timeout($socket, (int) self::TIMEOUT);
         $written = @fwrite($socket, "flush_all\r\n");
-        $answer = $written === false ? false : fgets($socket);
+        $answer = $written === false ? false : fgets($socket, 5);
         fclose($socket);
 
-        if ($answer === false || trim($answer) !== 'OK') {
+        if (! in_array($answer, ["OK\r\n", "OK\n"], true)) {
             Log::warning("The groupware cache at {$address} did not confirm the flush.");
 
             return false;

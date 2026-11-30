@@ -204,7 +204,7 @@ class StreamSmtpProbe implements SmtpProbe
     private function hello(string $name, bool $afterTls = false): array
     {
         $this->command('EHLO '.$name);
-        [$code, $lines] = $this->reply();
+        [$code, $lines] = $this->reply(keepLines: true);
 
         if ($code === 250) {
             return array_map('strtoupper', array_slice($lines, 1));
@@ -370,13 +370,14 @@ class StreamSmtpProbe implements SmtpProbe
     }
 
     /**
-     * One reply, possibly multi-line: its code and the text of each line.
+     * One reply, retaining capability lines only for EHLO.
      *
      * @return array{int, list<string>}
      */
-    private function reply(): array
+    private function reply(bool $keepLines = false): array
     {
         $stream = $this->open();
+        $limit = new ReplySizeLimit;
         $lines = [];
 
         while (true) {
@@ -394,6 +395,10 @@ class StreamSmtpProbe implements SmtpProbe
                 throw new SmtpStepFailure('connectionClosed', 'The server closed the connection.');
             }
 
+            if (! $limit->accepts($line)) {
+                throw new SmtpStepFailure('rejected', 'The server reply exceeded the size limit.');
+            }
+
             $line = rtrim($line, "\r\n");
             $this->transcript->server($line);
 
@@ -406,7 +411,9 @@ class StreamSmtpProbe implements SmtpProbe
                 }
             }
 
-            $lines[] = $m[3];
+            if ($keepLines) {
+                $lines[] = $m[3];
+            }
             $this->lastCode = (int) $m[1];
             $this->lastText = str_starts_with($line, '334') ? '[redacted]' : mb_substr((string) preg_replace('/[\x00-\x1F\x7F]/', '?', $m[3]), 0, SmtpTranscript::MAX_LINE_LENGTH);
 

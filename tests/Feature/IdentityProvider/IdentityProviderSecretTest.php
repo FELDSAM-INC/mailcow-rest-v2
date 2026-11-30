@@ -77,6 +77,7 @@ class IdentityProviderSecretTest extends TestCase
     {
         yield 'keycloak server url' => ['keycloak', ['serverUrl' => 'https://evil.example.net'], 'clientSecret', 'serverUrl'];
         yield 'generic oidc token endpoint' => ['genericOidc', ['tokenEndpoint' => 'https://evil.example.net/token'], 'clientSecret', 'tokenEndpoint'];
+        yield 'generic oidc user info endpoint' => ['genericOidc', ['userInfoEndpoint' => 'https://new.example.net/userinfo'], 'clientSecret', 'userInfoEndpoint'];
         yield 'ldap hosts' => ['ldap', ['hosts' => ['evil.example.net']], 'bindPassword', 'hosts'];
         yield 'ldap port' => ['ldap', ['port' => 1389], 'bindPassword', 'port'];
         yield 'ldap SSL mode' => ['ldap', ['useSsl' => true], 'bindPassword', 'useSsl'];

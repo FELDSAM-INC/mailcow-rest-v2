@@ -56,6 +56,12 @@ final readonly class OidcEndpoints
         return $endpoints->withClient((string) $config->get('clientId'), $secret ?? (string) $config->secret(), (bool) $config->get('ignoreTlsErrors'));
     }
 
+    /** Bind pending authorizations and retained tokens to the client and its credential destinations. */
+    public function sessionBinding(): string
+    {
+        return hash('sha256', json_encode([$this->authorization, $this->token, $this->userInfo, $this->clientId, $this->ignoreTlsErrors], JSON_THROW_ON_ERROR));
+    }
+
     public function withClient(string $clientId, #[\SensitiveParameter] string $clientSecret, bool $ignoreTlsErrors): self
     {
         return new self($this->authorization, $this->token, $this->userInfo, $this->scopes, $clientId, $clientSecret, $ignoreTlsErrors);

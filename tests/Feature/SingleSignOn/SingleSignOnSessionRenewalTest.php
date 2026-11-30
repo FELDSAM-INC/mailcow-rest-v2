@@ -121,6 +121,16 @@ class SingleSignOnSessionRenewalTest extends TestCase
         $this->assertEnded('providerRefused');
     }
 
+    public function test_changing_endpoints_ends_the_session_before_token_renewal(): void
+    {
+        $this->signIn();
+        DB::table('identity_provider')->where('key', 'server_url')->update(['value' => 'https://new.example.org']);
+        $this->travel(30)->minutes();
+
+        $this->assertEnded('configurationChanged');
+        $this->idp->assertSentCount('token:refresh_token', 0);
+    }
+
     public function test_a_removed_or_changed_configuration_ends_the_session_at_the_next_request(): void
     {
         $this->signIn();

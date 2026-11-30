@@ -9,7 +9,7 @@ use App\Http\Requests\Api\V2\ApiFormRequest;
 /**
  * Write-only secrets (FR-014, FR-019, research R9): an omitted client secret or bind password is
  * replaced by the stored one only when the stored type is the candidate's and the address that
- * receives the secret (Keycloak server URL, generic OIDC token endpoint, LDAP hosts and effective
+ * receives the secret (Keycloak server URL, generic OIDC token and user-info endpoints, LDAP hosts and effective
  * port) and its TLS protection are unchanged.
  * Otherwise the secret must be sent (`secretRequired` with `reason` `noStoredSecret`,
  * `typeChanged` or `addressChanged` and the changed `field`). The same rule serves saves, changes
@@ -68,6 +68,10 @@ class SecretRetentionPolicy
     {
         if ($stored->secretAddress() !== $candidate->secretAddress()) {
             return $candidate->secretAddressMember();
+        }
+
+        if ($candidate->type === IdentityProviderType::GenericOidc && $stored->get('userInfoEndpoint') !== $candidate->get('userInfoEndpoint')) {
+            return 'userInfoEndpoint';
         }
 
         if ($stored->get('ignoreTlsErrors') !== $candidate->get('ignoreTlsErrors')) {

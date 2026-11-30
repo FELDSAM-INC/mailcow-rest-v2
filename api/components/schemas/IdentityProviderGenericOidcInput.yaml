@@ -1,6 +1,6 @@
 description: |
   Whole generic OIDC configuration. `clientSecret` is required when no generic OIDC configuration
-  is stored and when `tokenEndpoint` differs from the stored one (rule code `secretRequired`);
+  is stored and when `tokenEndpoint` or `userInfoEndpoint` changes (rule code `secretRequired`);
   otherwise an omitted secret keeps the stored one.
 allOf:
   - $ref: './IdentityProviderCommonInput.yaml'

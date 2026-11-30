@@ -29,7 +29,7 @@ class SsoLinkStore
     /**
      * Stores the tokens of a new single sign-on and returns the link's identifier.
      */
-    public function create(OidcTokens $tokens, string $username, IdentityProviderType $type, ?string $externalId = null): string
+    public function create(OidcTokens $tokens, string $username, IdentityProviderType $type, string $providerBinding, ?string $externalId = null): string
     {
         $linkId = bin2hex(random_bytes(16));
         $this->put($linkId, [
@@ -39,6 +39,7 @@ class SsoLinkStore
             'lastRenewedAt' => CarbonImmutable::now()->getTimestamp(),
             'username' => $username,
             'type' => $type->value,
+            'providerBinding' => $providerBinding,
             'externalId' => $externalId,
         ]);
 
@@ -46,7 +47,7 @@ class SsoLinkStore
     }
 
     /**
-     * @return array{accessToken: string, refreshToken: string|null, expiresAt: int|null, lastRenewedAt: int, username: string, type: string, externalId: string|null}|null
+     * @return array{accessToken: string, refreshToken: string|null, expiresAt: int|null, lastRenewedAt: int, username: string, type: string, providerBinding: string, externalId: string|null}|null
      */
     public function get(string $linkId): ?array
     {
@@ -62,7 +63,7 @@ class SsoLinkStore
             return null;
         }
 
-        if (! is_array($link) || ! is_string($link['accessToken'] ?? null) || ! is_string($link['username'] ?? null) || ! is_string($link['type'] ?? null)) {
+        if (! is_array($link) || ! is_string($link['accessToken'] ?? null) || ! is_string($link['username'] ?? null) || ! is_string($link['type'] ?? null) || ! is_string($link['providerBinding'] ?? null)) {
             return null;
         }
 
@@ -73,6 +74,7 @@ class SsoLinkStore
             'lastRenewedAt' => (int) ($link['lastRenewedAt'] ?? 0),
             'username' => $link['username'],
             'type' => $link['type'],
+            'providerBinding' => $link['providerBinding'],
             'externalId' => is_string($link['externalId'] ?? null) ? $link['externalId'] : null,
         ];
     }

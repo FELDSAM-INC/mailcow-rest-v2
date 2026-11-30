@@ -72,6 +72,10 @@ class IdentityProviderSessionGuard
             $this->end($request, $principal, 'providerLinkMissing');
         }
 
+        $endpoints = OidcEndpoints::forConfig($config);
+        if ($link['providerBinding'] !== $endpoints->sessionBinding()) {
+            $this->end($request, $principal, 'configurationChanged');
+        }
         if (! SchemaVersion::hasNovember2026Features()) {
             $this->end($request, $principal, 'providerLinkMissing');
         }
@@ -83,7 +87,7 @@ class IdentityProviderSessionGuard
         }
 
         if ($link['refreshToken'] !== null && $this->due($link)) {
-            Cache::lock('lock:sso-link:'.$linkId, 10)->block(10, function () use ($request, $principal, $config, $linkId): void {
+            Cache::lock('lock:sso-link:'.$linkId, 10)->block(10, function () use ($request, $principal, $endpoints, $linkId): void {
                 $link = $this->links->get($linkId);
 
                 if ($link === null) {
@@ -93,8 +97,6 @@ class IdentityProviderSessionGuard
                 if ($link['refreshToken'] === null || ! $this->due($link)) {
                     return;
                 }
-
-                $endpoints = OidcEndpoints::forConfig($config);
 
                 try {
                     $tokens = $this->oidc->refresh($endpoints, $link['refreshToken']);
@@ -126,6 +128,7 @@ class IdentityProviderSessionGuard
                     'lastRenewedAt' => CarbonImmutable::now()->getTimestamp(),
                     'username' => $link['username'],
                     'type' => $link['type'],
+                    'providerBinding' => $link['providerBinding'],
                     'externalId' => $link['externalId'],
                 ]);
             });

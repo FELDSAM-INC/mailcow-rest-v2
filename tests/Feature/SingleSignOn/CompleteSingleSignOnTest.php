@@ -105,6 +105,7 @@ class CompleteSingleSignOnTest extends TestCase
     {
         yield 'unknown' => ['unknown'];
         yield 'expired' => ['expired'];
+        yield 'provider changed' => ['provider changed'];
         yield 'already used' => ['used'];
         yield 'other session' => ['other'];
     }
@@ -122,6 +123,7 @@ class CompleteSingleSignOnTest extends TestCase
             'unknown' => $state = 'not-the-state',
             'expired' => $this->travel(601)->seconds(),
             'used' => $this->completeSso('wrong'),
+            'provider changed' => DB::table('identity_provider')->where('key', 'server_url')->update(['value' => 'https://new.example.org']),
             default => $this->forgetCookies(),
         };
 

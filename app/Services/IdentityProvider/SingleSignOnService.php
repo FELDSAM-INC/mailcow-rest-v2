@@ -58,12 +58,14 @@ class SingleSignOnService
         $config = $this->usable() ?? throw new ProblemException(ProblemType::SingleSignOnNotAvailable);
         $state = Base64Url::encode(random_bytes(32));
         $returnUrl = $this->returnUrls->forHost((string) $request->getHttpHost());
-        $authorization = $this->oidc->authorizationUrl(OidcEndpoints::forConfig($config), $returnUrl, $state);
+        $endpoints = OidcEndpoints::forConfig($config);
+        $authorization = $this->oidc->authorizationUrl($endpoints, $returnUrl, $state);
         $now = CarbonImmutable::now('UTC');
         $expiresAt = $now->addSeconds((int) config('restv2.identity_provider.sso_pending_ttl', 600));
 
         $request->session()->put(self::PENDING, [
             'stateHash' => hash('sha256', $state),
+            'providerBinding' => $endpoints->sessionBinding(),
             'codeVerifier' => $authorization['codeVerifier'],
             'returnUrl' => $returnUrl,
             'type' => $config->type->value,
@@ -91,6 +93,12 @@ class SingleSignOnService
         }
 
         $endpoints = OidcEndpoints::forConfig($config);
+
+        if (($pending['type'] ?? null) !== $config->type->value || ($pending['providerBinding'] ?? null) !== $endpoints->sessionBinding()) {
+            $this->fail(null, $config->type, 'signInStateInvalid', []);
+
+            throw new ProblemException(ProblemType::SignInStateInvalid);
+        }
 
         try {
             $tokens = $this->oidc->exchangeCode($endpoints, $code, (string) $pending['codeVerifier'], (string) $pending['returnUrl']);
@@ -190,7 +198,7 @@ class SingleSignOnService
             authMethod: AuthMethod::SingleSignOn,
             signedInAt: CarbonImmutable::now('UTC'),
             identityProvider: $config->type,
-            ssoLinkId: $this->links->create($tokens, $email, $config->type, $externalId),
+            ssoLinkId: $this->links->create($tokens, $email, $config->type, $endpoints->sessionBinding(), $externalId),
         );
 
         DB::transaction(function () use ($principal, $email, $request, $config, $created, $templateApplied): void {

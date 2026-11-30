@@ -14,12 +14,23 @@ class HealthCommand extends Command
 {
     protected $signature = 'restv2:health
         {--live : Only check that PHP and the application boot}
+        {--schema : Check only the upstream mailcow schema before starting the API}
         {--ready : Check the database, the schema version, Redis and the migrations (the default)}';
 
     protected $description = 'Check liveness or readiness for the container health check';
 
     public function handle(ReadinessChecker $checker): int
     {
+        if ($this->option('schema')) {
+            if (! $checker->schemaSupported()) {
+                $this->error('Cannot start the API. Verify the database connection and update mailcow to 2026-11 or a supported patch release.');
+
+                return self::FAILURE;
+            }
+
+            return self::SUCCESS;
+        }
+
         if ($this->option('live') && ! $this->option('ready')) {
             $this->line('live');
 

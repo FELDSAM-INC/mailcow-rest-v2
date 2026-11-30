@@ -20,6 +20,7 @@ if [ -z "${APP_KEY:-}" ]; then
 fi
 
 php /app/artisan config:cache --no-interaction
+php /app/artisan restv2:health --schema
 php /app/artisan migrate --force --isolated --no-interaction
 
 exec php-fpm -F

@@ -6,7 +6,7 @@
 #
 #   1. Connects as root to $DBHOST (password $DBROOT, mailcow.conf's name) and recreates the
 #      database (DROP DATABASE IF EXISTS, CREATE DATABASE ... utf8mb4), granting it to $DBUSER.
-#   2. Loads tests/fixtures/schema/${MAILCOW_SCHEMA:-2026-09a}.sql.
+#   2. Loads tests/fixtures/schema/${MAILCOW_SCHEMA:-2026-11}.sql.
 #   3. Runs `php artisan migrate --force` in the given environment (default testing), which
 #      creates only restv2_ tables.
 #
@@ -28,7 +28,7 @@ if [[ "$APP_ENVIRONMENT" != "testing" && "$APP_ENVIRONMENT" != "local" ]]; then
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SCHEMA="${MAILCOW_SCHEMA:-2026-09a}"
+SCHEMA="${MAILCOW_SCHEMA:-2026-11}"
 FIXTURE="$ROOT/tests/fixtures/schema/$SCHEMA.sql"
 
 : "${DBHOST:?DBHOST is not set}"

@@ -125,26 +125,12 @@ jobs:
       - name: Larastan
         run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app "$DEV_IMAGE" vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
-  schemas:
-    name: Supported schemas
-    runs-on: ubuntu-24.04
-    outputs:
-      matrix: ${{ steps.list.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - id: list
-        run: |
-          matrix="$(find tests/fixtures/schema -maxdepth 1 -name '*.sql' -printf '%f\n' | sed 's/\.sql$//' | sort | jq -R . | jq -cs .)"
-          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
-
   tests:
-    name: Tests (schema ${{ matrix.schema }})
-    needs: [schemas, dev-image]
+    name: Tests (schema 2026-11)
+    needs: dev-image
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        schema: ${{ fromJSON(needs.schemas.outputs.matrix) }}
+    env:
+      MAILCOW_SCHEMA: '2026-11'
     services:
       mariadb:
         image: mariadb:10.11
@@ -190,13 +176,19 @@ jobs:
       - name: Composer install
         run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app "$DEV_IMAGE" composer install --no-interaction --no-progress
       - name: composer test
+        id: phpunit
         run: |
+          set -o pipefail
           docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app \
             --network "${{ job.services.mariadb.network }}" \
             -e DBHOST=mariadb -e DBUSER=mailcow -e DBPASS=mailcow -e DBROOT=root \
             -e REDISHOST=redis -e REDISPASS=devredispass \
-            -e MAILCOW_SCHEMA="${{ matrix.schema }}" \
-            "$DEV_IMAGE" composer test
+            -e MAILCOW_SCHEMA \
+            "$DEV_IMAGE" composer test 2>&1 | tee "$RUNNER_TEMP/phpunit.log"
+      - name: Identify failed tests in the job annotations
+        if: failure() && steps.phpunit.outcome == 'failure'
+        run: |
+          sed -nE 's/^[0-9]+\) (Tests\\[A-Za-z0-9_\\]+::[A-Za-z0-9_]+).*/::error::PHPUnit failed in \1/p' "$RUNNER_TEMP/phpunit.log"
       - name: composer test:performance
         if: vars.PERFORMANCE_CHECKS_ENABLED == 'true'
         run: |
@@ -204,7 +196,7 @@ jobs:
             --network "${{ job.services.mariadb.network }}" \
             -e DBHOST=mariadb -e DBUSER=mailcow -e DBPASS=mailcow -e DBROOT=root \
             -e REDISHOST=redis -e REDISPASS=devredispass \
-            -e MAILCOW_SCHEMA="${{ matrix.schema }}" \
+            -e MAILCOW_SCHEMA \
             "$DEV_IMAGE" composer test:performance
       - name: LDAP integration (group idp)
         run: |
@@ -216,7 +208,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: contract-coverage-${{ matrix.schema }}
+          name: contract-coverage-${{ env.MAILCOW_SCHEMA }}
           path: build/contract/coverage.json
           if-no-files-found: ignore
 

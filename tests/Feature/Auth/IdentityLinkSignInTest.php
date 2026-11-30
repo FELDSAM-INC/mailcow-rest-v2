@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\Mailcow\SchemaVersion;
+use App\Services\IdentityProvider\IdentityLinkGuard;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\IdentityProvider\IdentityProviderFixtures;
 use Tests\Support\IdentityProvider\ProviderPasswordTestHelpers;
@@ -20,6 +21,14 @@ class IdentityLinkSignInTest extends TestCase
         }
         $this->staffTemplate();
         $this->mailcow()->ensureDomain('example.org');
+    }
+
+    public function test_an_unsupported_schema_cannot_create_or_accept_a_provider_link(): void
+    {
+        DB::table('versions')->where('application', 'db_schema')->update(['version' => '18082026_1200']);
+        $guard = app(IdentityLinkGuard::class);
+        $this->assertFalse($guard->mayCreate('ldap', 'carl@example.org', 'subject'));
+        $this->assertFalse($guard->verify('ldap', 'carl@example.org', 'subject'));
     }
 
     public function test_reassigned_ldap_email_cannot_open_or_modify_a_previously_linked_mailbox(): void

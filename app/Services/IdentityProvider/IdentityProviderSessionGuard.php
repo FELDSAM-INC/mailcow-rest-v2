@@ -72,13 +72,14 @@ class IdentityProviderSessionGuard
             $this->end($request, $principal, 'providerLinkMissing');
         }
 
-        if (SchemaVersion::hasNovember2026Features()) {
-            $identity = DB::table('identity_link')->where('username', $principal->username)->first();
-            if ($identity === null || $identity->provider !== $config->type->legacy()
-                || (int) $identity->idp_disabled !== 0 || $identity->external_id === null
-                || $link['externalId'] === null || ! hash_equals((string) $identity->external_id, $link['externalId'])) {
-                $this->end($request, $principal, 'authSourceChanged');
-            }
+        if (! SchemaVersion::hasNovember2026Features()) {
+            $this->end($request, $principal, 'providerLinkMissing');
+        }
+        $identity = DB::table('identity_link')->where('username', $principal->username)->first();
+        if ($identity === null || $identity->provider !== $config->type->legacy()
+            || (int) $identity->idp_disabled !== 0 || $identity->external_id === null
+            || $link['externalId'] === null || ! hash_equals((string) $identity->external_id, $link['externalId'])) {
+            $this->end($request, $principal, 'authSourceChanged');
         }
 
         if ($link['refreshToken'] !== null && $this->due($link)) {
@@ -112,8 +113,8 @@ class IdentityProviderSessionGuard
                     $this->end($request, $principal, 'emailChanged');
                 }
 
-                if (SchemaVersion::hasNovember2026Features() && (! is_string($details['sub'] ?? null)
-                    || $link['externalId'] === null || ! hash_equals($link['externalId'], $details['sub']))) {
+                if (! is_string($details['sub'] ?? null)
+                    || $link['externalId'] === null || ! hash_equals($link['externalId'], $details['sub'])) {
                     $this->end($request, $principal, 'providerRefused');
                 }
 

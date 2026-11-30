@@ -12,7 +12,7 @@ final class IdentityLinkGuard
     public function mayCreate(string $provider, string $username, ?string $externalId): bool
     {
         if (! SchemaVersion::hasNovember2026Features()) {
-            return true;
+            return false;
         }
         if ($externalId === null || $externalId === '' || strlen($externalId) > 255) {
             return false;
@@ -27,9 +27,6 @@ final class IdentityLinkGuard
 
     public function verify(string $provider, string $username, ?string $externalId): bool
     {
-        if (! SchemaVersion::hasNovember2026Features()) {
-            return true;
-        }
         if (! $this->mayCreate($provider, $username, $externalId)) {
             return false;
         }

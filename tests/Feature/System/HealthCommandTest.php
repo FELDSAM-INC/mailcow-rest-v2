@@ -20,6 +20,14 @@ class HealthCommandTest extends TestCase
         $this->artisan('restv2:health')->assertExitCode(0);
     }
 
+    public function test_startup_refuses_the_pre_november_schema(): void
+    {
+        $this->artisan('restv2:health', ['--schema' => true])->assertSuccessful();
+        DB::table('versions')->where('application', 'db_schema')->update(['version' => '18082026_1200']);
+        $this->artisan('restv2:health', ['--schema' => true])->expectsOutputToContain('update mailcow')->assertFailed();
+        $this->artisan('restv2:health', ['--ready' => true])->assertFailed();
+    }
+
     public function test_readiness_fails_with_the_failed_checks(): void
     {
         DB::table('versions')->where('application', 'db_schema')->update(['version' => '01012000_0000']);

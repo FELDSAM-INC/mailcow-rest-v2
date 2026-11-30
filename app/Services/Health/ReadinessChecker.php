@@ -23,6 +23,11 @@ class ReadinessChecker
 {
     public function __construct(private readonly Migrator $migrator) {}
 
+    public function schemaSupported(): bool
+    {
+        return $this->passes(fn (): bool => in_array(SchemaVersion::current(), (array) config('restv2.supported_schema_versions'), true));
+    }
+
     /**
      * @return array{database: string, schema: string, redis: string, migrations: string}
      */
@@ -32,9 +37,7 @@ class ReadinessChecker
 
         return [
             'database' => self::status($database),
-            'schema' => self::status($database && $this->passes(
-                fn (): bool => in_array(SchemaVersion::current(), (array) config('restv2.supported_schema_versions'), true),
-            )),
+            'schema' => self::status($database && $this->schemaSupported()),
             'redis' => self::status($this->passes(fn (): bool => Redis::connection('restv2')->command('ping') !== false)),
             'migrations' => self::status($database && $this->passes(fn (): bool => $this->pendingMigrations() === [])),
         ];

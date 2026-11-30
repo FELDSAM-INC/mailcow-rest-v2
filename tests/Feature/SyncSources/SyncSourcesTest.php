@@ -106,18 +106,18 @@ class SyncSourcesTest extends TestCase
         $this->assertDatabaseHas('imapsync_source', ['id' => $s['id'], 'active' => 1]);
     }
 
-    public function test_shared_connection_cannot_redirect_foreign_job_credentials_or_disable_tls_verification(): void
+    public function test_a_shared_source_owner_cannot_change_the_connection_or_availability_of_foreign_jobs(): void
     {
         $this->modern();
         $this->asDomainAdmin(['example.org']);
         $s = $this->create();
         DB::table('imapsync')->insert(['source_id' => $s['id'], 'user2' => 'foreign@other.org', 'user1' => 'remote', 'password1' => 'FOREIGN_SECRET']);
-        foreach ([['remoteHost' => 'attacker.example'], ['verifyCertificate' => false]] as $patch) {
+        foreach ([['remoteHost' => 'attacker.example'], ['verifyCertificate' => false], ['active' => false]] as $patch) {
             $this->patchMerge('/api/v2/sync-sources/'.$s['id'], $patch, $this->csrf())->assertConflict();
         }
-        $this->patchMerge('/api/v2/sync-sources/'.$s['id'], ['description' => 'Safe metadata'], $this->csrf())->assertOk();
+        $this->patchMerge('/api/v2/sync-sources/'.$s['id'], ['description' => 'Safe metadata', 'active' => true], $this->csrf())->assertOk();
         $this->deleteJson('/api/v2/sync-sources/'.$s['id'], [], $this->csrf())->assertConflict();
-        $this->assertDatabaseHas('imapsync_source', ['id' => $s['id'], 'host1' => 'imap.example.net', 'verify_cert' => 1]);
+        $this->assertDatabaseHas('imapsync_source', ['id' => $s['id'], 'host1' => 'imap.example.net', 'verify_cert' => 1, 'active' => 1]);
     }
 
     public function test_oauth_secrets_are_write_only_and_need_resupplying_for_endpoint_change(): void

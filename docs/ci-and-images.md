@@ -60,9 +60,17 @@ CI keeps the official Action's connection retries, without paid whole-scan resta
 
 ### Paid CI checks for PR changes
 
-Add `CODEX_SECURITY_API_KEY` in **Settings → Secrets and variables → Actions**, using an OpenAI
-API key with Codex Security access. The key is available only to the scan step. Checkout
-credentials are not persisted, and the scanner uses the documented Ubuntu sandbox.
+In each application repository, create the `codex-security` environment under **Settings →
+Environments**. Add a trusted maintainer as a required reviewer before adding the environment
+secret `CODEX_SECURITY_PROTECTED_API_KEY`. Keep the key exclusively in this environment.
+For an existing installation, rotate the old OpenAI key and delete the repository or organization
+Actions secret `CODEX_SECURITY_API_KEY` that made it available to branches.
+
+GitHub runs pull-request workflows from the proposed revision. Before approving a scan, review
+the exact commit, including changes to workflows, scanner configuration and scripts. Reject
+unreviewed revisions. A contributor with permission to push a branch can otherwise change a
+workflow that receives repository secrets. The scanner runs in the Ubuntu sandbox with a pinned
+action and without persisted checkout credentials.
 
 | Actions variable | Default | Purpose |
 | --- | --- | --- |

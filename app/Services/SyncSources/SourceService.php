@@ -81,7 +81,8 @@ final class SourceService
                     }
                     $this->validator->validate($values, $targets, $old, $patch, $actor);
                     $changed = $old !== null && array_filter(self::CONNECTION, fn ($key) => (string) $old->$key !== (string) $values[$key]) !== [];
-                    if ($old !== null && ($changed || ((bool) $old->verify_cert && ! $values['verify_cert'])) && ! $this->scope->allJobsAccessible($id, $actor)) {
+                    $flagsChanged = $old !== null && ((bool) $old->active !== (bool) $values['active'] || (bool) $old->verify_cert !== (bool) $values['verify_cert']);
+                    if ($old !== null && ($changed || $flagsChanged) && ! $this->scope->allJobsAccessible($id, $actor)) {
                         throw new ConflictHttpException('This source is used by mailboxes outside your scope.');
                     }
                     // A saved password belongs to its original remote endpoint. Source management

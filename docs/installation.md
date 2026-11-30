@@ -5,12 +5,10 @@ images from GHCR; you do not need PHP, Node.js, a compiler or a GitHub account.
 The default `latest` tags track tested builds of `main`, not a stable release.
 For fixed versions, choose the tags or digests listed on the package pages.
 
-Use **mailcow 2026-09a or newer**, including **2026-10**. For **2026-11**, use the updated API/UI builds from `main`;
-Preview 5 and earlier are incompatible. Read [the adaptation notes](mailcow-2026-11.md).
-Older releases remain untested:
-`2026-09` shares the accepted schema, while releases through `2026-07b` currently fail
-the API's schema check. See the
-[supported releases and database schema check](../README.md#supported-mailcow-releases).
+Community Preview 7 requires **mailcow 2026-11** with database schema `02112026_1600`.
+Update upstream mailcow to its latest patch before installing the API and UI.
+See [supported mailcow releases](../README.md#supported-mailcow-releases) and
+[the November adaptation notes](mailcow-2026-11.md).
 
 The examples use `mailcow-dev.feldhost.cz` and `/root/mailcow-dockerized`. Change these two values
 if your server is different. You need Git, OpenSSL and Docker Compose with `--wait` support.

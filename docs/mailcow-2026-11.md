@@ -92,8 +92,8 @@ logo-upload limit. OAuth/reset callback URLs are excluded from proxy access/erro
 
 ## Validation and releases
 
-CI discovers both SQL fixtures and runs the contract-validated API suite against each.
-Installer integration tests exercise both upstream nginx templates, preserved legacy routes,
+CI runs the contract-validated API suite on the November schema. Startup tests cover
+refusal of older schemas. Installer integration tests exercise the November nginx template, preserved legacy routes,
 internal listeners, root-mode activation and rollback, client-IP spoof resistance, and callback
 log protection. Functional UI tests cover version conflicts, scoped read-only controls,
 credential re-entry, and one-time-secret handling.

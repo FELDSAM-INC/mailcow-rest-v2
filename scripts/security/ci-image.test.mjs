@@ -4,6 +4,8 @@ import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 
 const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8')
+const release = readFileSync(new URL('../../.github/workflows/release.yml', import.meta.url), 'utf8')
+const script = readFileSync(new URL('../ci/release-image.sh', import.meta.url), 'utf8')
 function job(name) {
   const block = workflow.split(`\n  ${name}:\n`)[1]?.split(/\n  [a-z][a-z-]*:\n/)[0]
   assert.ok(block, `Missing ${name} job`)
@@ -34,7 +36,7 @@ test('all native builds have read-only permissions and preserve per-platform cac
   assert.equal(workflow.match(/packages: write/g)?.length, 1)
 })
 
-test('only trusted main and release events can publish packages', () => {
+test('only trusted main events can publish packages', () => {
   for (const event of ['pull_request', 'pull_request_target', 'schedule']) {
     for (const ref of ['refs/pull/1/merge', 'refs/heads/main', 'refs/tags/v0.1.0-preview.5']) {
       assert.equal(enabled(event, ref), false)
@@ -43,7 +45,7 @@ test('only trusted main and release events can publish packages', () => {
   for (const event of ['push', 'workflow_dispatch']) {
     assert.equal(enabled(event, 'refs/heads/contributor'), false)
     assert.equal(enabled(event, 'refs/heads/main'), true)
-    assert.equal(enabled(event, 'refs/tags/v0.1.0-preview.5'), true)
+    assert.equal(enabled(event, 'refs/tags/v0.1.0-preview.5'), false)
   }
 })
 
@@ -62,4 +64,25 @@ test('publication depends on successful contract, quality, schema tests, image a
   assert.match(job('publish'), /needs: \[contract, quality, tests, image, security\]/)
   const condition = job('publish').match(/^    if: >-\n((?:      .*\n)+)/m)[1]
   assert.doesNotMatch(condition, /always\(\)|!cancelled\(\)/)
+})
+
+test('release tags never run the pipeline again', () => {
+  assert.doesNotMatch(workflow.split('\njobs:\n')[0], /tags:/)
+  assert.doesNotMatch(workflow, /refs\/tags|type=match/)
+})
+
+test('a release tag only promotes the tested image, after a scan and without building', () => {
+  assert.match(release, /^on:\n  push:\n    tags: \['v\*'\]\n\npermissions:\n  contents: read\n/m)
+  assert.doesNotMatch(release, /pull_request|workflow_dispatch|schedule|branches:/)
+  assert.doesNotMatch(release, /build-push-action|setup-buildx|docker build|npm |composer /)
+  assert.equal(release.match(/packages: write/g)?.length, 1)
+  assert.match(release, /persist-credentials: false/)
+  const resolve = release.indexOf('scripts/ci/release-image.sh resolve')
+  const scan = release.indexOf('--platform linux/arm64')
+  const login = release.indexOf('docker/login-action@')
+  const promote = release.indexOf('scripts/ci/release-image.sh promote')
+  assert.ok(resolve > 0 && resolve < release.indexOf('--platform linux/amd64'))
+  assert.ok(scan > release.indexOf('--platform linux/amd64') && login > scan && promote > login)
+  assert.match(script, /skopeo copy --all --preserve-digests "docker:\/\/\$IMAGE@\$expected" "docker:\/\/\$target"/)
+  assert.match(script, /git merge-base --is-ancestor "\$commit" origin\/main/)
 })

@@ -2,12 +2,11 @@
 
 ## Codex Security
 
-Full repository scans run locally using ChatGPT sign-in and plan usage. The
-[GitHub workflow](../.github/workflows/codex-security.yml) uses the paid API only for changes in
-trusted, non-draft pull requests from this repository. Fork and Dependabot PRs are excluded.
-There are no scheduled, push-triggered or manual full-repository API scans.
-Historical Actions runs retain their original workflow revision: rerunning an old full scan can
-still charge the API. Use the local helper for full scans.
+Full repository scans run locally using ChatGPT sign-in and plan usage, before a release.
+CI runs no Codex Security scan and uses no paid model API: there are no pull-request,
+scheduled, push-triggered or manual API scans. Historical Actions runs retain their original
+workflow revision, so rerunning an old scan run could still charge the API while its key exists;
+see [the cleanup below](#after-removing-the-paid-ci-scan).
 
 ### Full scans with your subscription
 
@@ -56,37 +55,24 @@ helper instead of retrying too early.
 A restarted scan is a new scan and consumes more subscription usage; it does not resume the
 interrupted analysis. Authentication, explicit billing/budget failures, findings-policy failures,
 malformed output and cancellations are not retried. Persisting throttling still exits nonzero.
-CI keeps the official Action's connection retries, without paid whole-scan restart loops.
 
-### Paid CI checks for PR changes
+### After removing the paid CI scan
 
-In each application repository, create the `codex-security` environment under **Settings →
-Environments**. Add a trusted maintainer as a required reviewer before adding the environment
-secret `CODEX_SECURITY_PROTECTED_API_KEY`. Keep the key exclusively in this environment.
-For an existing installation, rotate the old OpenAI key and delete the repository or organization
-Actions secret `CODEX_SECURITY_API_KEY` that made it available to branches.
+Earlier revisions scanned trusted pull-request diffs through the paid API. That workflow is gone
+from both application repositories. A repository administrator should finish the removal in
+GitHub's settings of each application repository:
 
-GitHub runs pull-request workflows from the proposed revision. Before approving a scan, review
-the exact commit, including changes to workflows, scanner configuration and scripts. Reject
-unreviewed revisions. A contributor with permission to push a branch can otherwise change a
-workflow that receives repository secrets. The scanner runs in the Ubuntu sandbox with a pinned
-action and without persisted checkout credentials.
+1. Revoke the OpenAI API key that the scan used, at the provider.
+2. Delete the `codex-security` environment under **Settings → Environments**, with its secret
+   `CODEX_SECURITY_PROTECTED_API_KEY`. Delete an older repository or organization Actions secret
+   `CODEX_SECURITY_API_KEY` if one still exists.
+3. Delete the Actions variables `CODEX_SECURITY_MODEL`, `CODEX_SECURITY_PR_MAX_COST` and
+   `CODEX_SECURITY_MAX_COST`.
+4. Remove "Codex Security" from the required status checks of the main-branch ruleset, if it was
+   listed there. A required check that no workflow reports would block every pull request.
 
-| Actions variable | Default | Purpose |
-| --- | --- | --- |
-| `CODEX_SECURITY_MODEL` | `gpt-6-sol` | Model available to the scan API key |
-| `CODEX_SECURITY_PR_MAX_COST` | `5` | Estimated USD stop threshold for each PR scan |
-
-The old `CODEX_SECURITY_MAX_COST` variable is no longer used, so a former full-scan allowance
-cannot silently raise the PR allowance. The cost threshold is an estimate, not a hard spending
-cap; requests already running can exceed it. If the scan stops before producing a valid final
-report, "no validated artifacts" is expected. Do not upload the raw temporary results directory.
-
-Results appear in the job summary, downloadable validated reports (seven days), and **Security →
-Code scanning**. Private repositories also need GitHub Code Security for SARIF uploads. Scans
-remain advisory: findings do not block publishing, but execution/reporting errors fail the scan
-workflow. A skipped or failed scan is not a clean security result. See the
-[official Action guide](https://learn.chatgpt.com/docs/security/cli/ci/github).
+Findings that the former scan uploaded stay under **Security → Code scanning** in the category
+`codex-security-pr` until they are dismissed or deleted.
 
 ## Public container images
 
@@ -98,12 +84,19 @@ Each repository owns its image and publishes only after its required build and t
 | --- | --- |
 | `latest` | Latest successfully published `main` commit; a moving development channel |
 | `sha-<full-commit-sha>` | Build of that exact commit |
-| `1.2.3` | Git tag `v1.2.3`, when a release tag is pushed |
+| `1.2.3` | The image of the commit that Git tag `v1.2.3` points to, with the same digest as its `sha-…` tag |
 
-Release tags do not move `latest`. For a fixed installation, pin an image digest; rebuilding a
-commit can include newer base-image layers, so a commit tag alone is not a content digest.
-CI records the published digest and tags in its summary. Pull requests and scheduled runs
-validate images without publishing. Publication uses the repository's `GITHUB_TOKEN`, with
+A release tag does not run CI again and builds nothing. The
+[release workflow](../.github/workflows/release.yml) finds the image that CI published for the
+tagged commit on `main`, checks that both architectures were built from that commit, scans that
+exact index again and gives it the version tag, with its digest and attestations preserved. The
+released image is the tested one. Push a release tag only after the CI run of its commit on
+`main` has published the image; a tag pushed earlier fails, and its job can be rerun afterwards.
+A version tag that exists is never moved to another image, and release tags do not move `latest`.
+
+For a fixed installation, pin an image digest; rebuilding a commit can include newer base-image
+layers, so a commit tag alone is not a content digest. CI records the published digest and tags
+in its summary. Pull requests and scheduled runs validate images without publishing. Publication uses the repository's `GITHUB_TOKEN`, with
 `packages: write` limited to the publishing job; no registry password is needed.
 
 ### One-time package visibility

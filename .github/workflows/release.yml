@@ -1,0 +1,82 @@
+# A release tag promotes the image that CI tested and published for the tagged commit on main.
+# Nothing is rebuilt and no test runs again: the version tag gets the index digest of
+# `sha-<commit>`, with its attestations, after a fresh vulnerability scan of that exact index.
+# Tag a commit only after its CI run on main has published it; otherwise this job fails and can
+# be rerun once the image exists. Version tags are never moved to another image.
+name: Release image
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/feldsam-inc/mailcow-rest-v2
+
+jobs:
+  promote:
+    name: Promote the tested image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find the tested image of the tagged commit
+        id: source
+        run: scripts/ci/release-image.sh resolve
+      - name: Scan both architectures of the exact index before registry login
+        env:
+          IMAGE_REFERENCE: ${{ steps.source.outputs.reference }}
+        run: |
+          python3 scripts/security/check.py image --image "$IMAGE_REFERENCE" --platform linux/amd64
+          python3 scripts/security/check.py image --image "$IMAGE_REFERENCE" --platform linux/arm64
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Give the tested index its version tag
+        env:
+          IMAGE_DIGEST: ${{ steps.source.outputs.digest }}
+          IMAGE_VERSION: ${{ steps.source.outputs.version }}
+        run: scripts/ci/release-image.sh promote
+      - name: Retain release scans and SBOMs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-image-security
+          path: security-reports/
+          retention-days: 14
+      - name: Record the released image
+        env:
+          IMAGE_DIGEST: ${{ steps.source.outputs.digest }}
+          IMAGE_VERSION: ${{ steps.source.outputs.version }}
+          IMAGE_COMMIT: ${{ steps.source.outputs.commit }}
+        run: |
+          {
+            echo '### Released container image'
+            printf '\n`%s:%s`\n' "$IMAGE" "$IMAGE_VERSION"
+            printf '\nDigest: `%s` (the image CI tested for `%s`)\n' "$IMAGE_DIGEST" "$IMAGE_COMMIT"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify anonymous registry access
+        env:
+          IMAGE_VERSION: ${{ steps.source.outputs.version }}
+        run: |
+          anonymous_config="$(mktemp -d)"
+          trap 'rm -rf "$anonymous_config"' EXIT
+          if ! docker --config "$anonymous_config" manifest inspect "$IMAGE:$IMAGE_VERSION" > /dev/null; then
+            echo '::error::The version tag was pushed but is not publicly pullable. Set this GHCR package visibility to Public, then rerun this job.'
+            exit 1
+          fi

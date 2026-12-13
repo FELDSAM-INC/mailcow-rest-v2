@@ -11,7 +11,7 @@ of **both API and UI** before releasing changed code, including previews. Follow
 review findings and coverage, fix confirmed issues, and retain evidence privately.
 Codex loads the root rule automatically; Claude Code imports it through
 `CLAUDE.md`. Failed, incomplete, dry-run, or stale scans do not satisfy this rule.
-This requirement is separate from the advisory paid PR scan described below.
+CI runs no Codex Security scan; this local scan is the only one.
 
 ## Account lifecycle binding
 
@@ -220,9 +220,9 @@ Lighthouse tooling has unresolved upstream advisories and must not process untru
 
 ## Codex costs and GitHub administration
 
-Paid Codex Security remains advisory and limited to trusted PR changes. These additional checks use
-local tools and have no model API charge; CI compute/storage still consume resources. Full Codex scans
-continue through local ChatGPT sign-in. No paid repository-wide scan or automatic paid retry is added.
+CI runs no Codex Security scan and makes no model API call: the paid pull-request scan was removed.
+The checks above use local tools and have no model API charge; CI compute/storage still consume
+resources. Full Codex scans run only locally through ChatGPT sign-in, before a release.
 
 A repository administrator should verify these settings in each public repository:
 
@@ -262,6 +262,13 @@ a registry bound to the runner's loopback interface. It scans both architectures
 then copies the same index and attestations to GHCR. Each platform builds once.
 ARM64 uses the separately checksum-pinned Trivy binary; severity policy and
 complete reports/SBOMs are unchanged.
+
+Only `main` publishes. A release tag runs no test and builds nothing: the release workflow
+takes the index that `main` published for the tagged commit, checks that both architectures
+carry that commit's revision label, scans the index again and gives it the version tag with its
+digest and attestations preserved. The released image is therefore the tested one, bit for bit.
+A tag on a commit that is not on `main`, or that `main` has not published, fails. A version
+tag that exists is never moved. The release job is the only writer besides the publisher.
 
 The first run after changing cache scopes is cold. Later runs reuse unchanged layers.
 npm/Composer cache mounts also help on a reused local builder; their mutable download

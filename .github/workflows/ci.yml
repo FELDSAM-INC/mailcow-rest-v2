@@ -1,12 +1,12 @@
 # Quality gates of mailcow REST API v2 (constitution "Development Workflow & Quality Gates",
 # research R25): contract lint and breaking-change check, Pint and Larastan, the contract-validated
-# test suite on every supported schema, and the production image.
+# test suite on every supported schema, and the production image. Only main publishes an image.
+# A release tag runs none of this again: release.yml promotes the image published here.
 name: CI
 
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -15,10 +15,10 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  cancel-in-progress: true
 
 env:
-  PUBLISH_IMAGES: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+  PUBLISH_IMAGES: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
   REDOCLY_CLI: '@redocly/cli@2.64.1'
   OASDIFF_IMAGE: tufin/oasdiff:v1.32.1
   DEV_IMAGE: restv2-dev:ci
@@ -35,7 +35,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Test subscription scan runner (no model calls)
-        run: node --test scripts/security/scan-local.test.mjs scripts/security/ci-image.test.mjs scripts/contract/prepare-comparison.test.mjs
+        run: node --test scripts/security/scan-local.test.mjs scripts/security/ci-image.test.mjs scripts/ci/release-image.test.mjs scripts/contract/prepare-comparison.test.mjs
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -240,7 +240,6 @@ jobs:
           tags: |
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=sha,format=long
-            type=match,pattern=v(.*),group=1
           labels: |
             org.opencontainers.image.licenses=GPL-3.0-only
       - name: Build the native platform image once
@@ -302,7 +301,7 @@ jobs:
     needs: [contract, quality, tests, image, security]
     if: >-
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
-      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     services:
@@ -330,7 +329,6 @@ jobs:
           tags: |
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=sha,format=long
-            type=match,pattern=v(.*),group=1
           labels: |
             org.opencontainers.image.licenses=GPL-3.0-only
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333

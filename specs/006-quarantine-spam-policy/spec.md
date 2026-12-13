@@ -36,6 +36,12 @@
 > working unchanged. The feature builds on feature 001's identity, roles, permission flags, API
 > keys, error conventions and audit log, and on the domain and mailbox conventions of features 002
 > and 003.
+>
+> Amendment (2026-12-13, maintainer decision for v1.0.0): the quick release and delete links of
+> notification emails keep their addresses and keep working without sign-in, and now open a
+> confirmation page of the modern interface, served by `previewQuarantineLink` and
+> `confirmQuarantineLink`. Opening a link (`GET`, `HEAD`) never changes an item; a release or
+> deletion needs an explicit confirmation. Legacy's form post keeps working.
 
 ## Clarifications
 

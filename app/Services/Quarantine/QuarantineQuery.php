@@ -11,6 +11,7 @@ use App\Support\Http\ListQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The quarantine items in a caller's scope (feature 006 research R16, FR-007 to FR-011): one
@@ -43,6 +44,32 @@ class QuarantineQuery
     public const DETAIL_COLUMNS = ['ip', 'symbols', 'fuzzy_hashes', 'user'];
 
     public function __construct(private readonly SpamFilterScope $scope) {}
+
+    /**
+     * The item of a notification link (legacy `quick_release`, `quick_delete`): found by the secret
+     * of the email's links, only while its recipient is a mailbox that has the quarantine permission.
+     * `404` otherwise, without telling why. `$withHeaders` adds the first 128 KiB of the stored
+     * message (`header_prefix`) for the confirmation screen's headers.
+     */
+    public function notificationItem(#[\SensitiveParameter] string $token, bool $withMessage = false, bool $withHeaders = false): QuarantineItem
+    {
+        $columns = ['id', 'qid', 'subject', 'score', 'action', 'symbols', 'fuzzy_hashes', 'sender', 'rcpt', 'domain'];
+        if ($withMessage) {
+            $columns[] = 'msg';
+        }
+
+        $query = QuarantineItem::query()->select($columns);
+        if ($withHeaders) {
+            $query->selectRaw('LEFT(msg, 131072) AS header_prefix');
+        }
+
+        // A failed lookup cannot log the secret: the connection masks bindings in exception messages
+        // (config/database.php `mask_bindings_in_exception_messages`).
+        return $query->where('qhash', $token)
+            ->whereIn('rcpt', DB::table('mailbox')->select('username'))
+            ->whereIn('rcpt', DB::table('user_acl')->select('username')->where('quarantine', 1))
+            ->first() ?? throw new NotFoundHttpException;
+    }
 
     /**
      * @return Builder<QuarantineItem>

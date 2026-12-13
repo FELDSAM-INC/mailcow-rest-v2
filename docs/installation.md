@@ -5,7 +5,7 @@ images from GHCR; you do not need PHP, Node.js, a compiler or a GitHub account.
 The default `latest` tags track tested builds of `main`, not a stable release.
 For fixed versions, choose the tags or digests listed on the package pages.
 
-Community Preview 7 requires **mailcow 2026-11** with database schema `02112026_1600`.
+This version requires **mailcow 2026-11** with database schema `02112026_1600`.
 Update upstream mailcow to its latest patch before installing the API and UI.
 See [supported mailcow releases](../README.md#supported-mailcow-releases) and
 [the November adaptation notes](mailcow-2026-11.md).
@@ -114,6 +114,14 @@ docker compose up -d --no-deps --wait --wait-timeout 180 restv2-mailcow ng-mailc
 ```bash
 install -m 644 /opt/mailcow-rest-v2/deploy/nginx/site.restv2.custom data/conf/nginx/site.restv2.custom
 ```
+
+The snippet's `quarantine-notification-links` block sends the release and delete links of
+quarantine notification emails (`/qhandler/<action>/<secret>`) to the web app's confirmation
+page. Opening a link changes nothing; the message is released or deleted only after the
+recipient confirms. The block needs a web app image that has this page (1.0.0 or later).
+With an older web app image, delete the block between its `BEGIN` and `END` markers, so that
+mailcow's classic page keeps serving the links. The
+[installation helper](https://github.com/FELDSAM-INC/mailcow-modern-ui) does this by itself.
 
 ## 14. Check nginx configuration
 

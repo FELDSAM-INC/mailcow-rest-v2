@@ -5,6 +5,20 @@ released contract; every release lists its contract changes.
 
 ## 0.1.0 — unreleased
 
+Quarantine notification links (2026-12-13): the release and delete links of notification emails
+(`/qhandler/release/<secret>`, `/qhandler/delete/<secret>`) keep working without sign-in and now
+lead to a confirmation page of the modern interface. Two public operations serve it:
+`previewQuarantineLink` (`POST /quarantine-links/preview`, read-only: the message's headers and the
+spam filter's verdict) and `confirmQuarantineLink` (`POST /quarantine-links/confirmation`: releases
+without learning, or deletes). The link's secret is sent in the JSON body and is never returned,
+logged or audited. Both need the browser session's anti-forgery token, refuse API keys, check the
+recipient's mailbox and quarantine permission (again under the item lock for a confirmation), and
+share a limit of 60 requests a minute per client address. Opening, prefetching or scanning a link
+(`GET`, `HEAD`) never changes an item. Confirmations are audited without an actor
+(`notificationLink` in `quarantineItemRelease` and `quarantineItemDeletion`). Public confirmation
+errors carry no mail server answer and name no dependency. `deploy/nginx/site.restv2.custom` routes
+the links to the page and keeps legacy's form post working.
+
 Brand colour correction (2026-10-23): `updateBrandColors` accepts all valid six-digit colours,
 including bright yellow, without a contrast rejection. Effective colours retain their exact fill
 and select black or white foreground text. Dark mode inherits the light accent when unset. Clients

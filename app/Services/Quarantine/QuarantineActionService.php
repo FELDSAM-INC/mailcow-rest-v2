@@ -64,60 +64,63 @@ class QuarantineActionService
 
     public function release(Principal $principal, int $id, bool $learnAsHam, ?string $ifMatch, ?string $bulkRequestId = null): ActionReport
     {
-        return $this->locked($principal, $id, $ifMatch, function (QuarantineItem $item) use ($principal, $learnAsHam, $bulkRequestId): ActionReport {
-            $stored = (string) $item->getRawOriginal('msg');
-            $sender = ReleaseMessageFactory::envelopeSender((string) $item->getRawOriginal('sender'));
-            $recipient = (string) $item->getRawOriginal('rcpt');
-            $message = $this->releaseFormat() === 'attachment'
-                ? $this->messages->attachment($stored, (string) $item->getRawOriginal('qid'), $sender, $recipient, $principal)
-                : $this->messages->original($stored);
+        return $this->locked($principal, $id, $ifMatch, fn (QuarantineItem $item): ActionReport => $this->deliver($item, $principal, $learnAsHam, $bulkRequestId));
+    }
 
-            $outcome = $this->mailer->deliver($message, $sender, $recipient);
+    private function deliver(QuarantineItem $item, ?Principal $principal, bool $learnAsHam, ?string $bulkRequestId): ActionReport
+    {
+        $stored = (string) $item->getRawOriginal('msg');
+        $sender = ReleaseMessageFactory::envelopeSender((string) $item->getRawOriginal('sender'));
+        $recipient = (string) $item->getRawOriginal('rcpt');
+        $message = $this->releaseFormat() === 'attachment'
+            ? $this->messages->attachment($stored, (string) $item->getRawOriginal('qid'), $sender, $recipient, $principal)
+            : $this->messages->original($stored);
 
-            if ($outcome->isRefused()) {
-                throw ProblemException::quarantineDeliveryRefused((int) $outcome->code, (string) $outcome->reply);
+        $outcome = $this->mailer->deliver($message, $sender, $recipient);
+
+        if ($outcome->isRefused()) {
+            throw ProblemException::quarantineDeliveryRefused((int) $outcome->code, (string) $outcome->reply);
+        }
+
+        if (! $outcome->isAccepted()) {
+            throw ProblemException::temporaryFailure('mailServer', 'delivery', 'The mail server could not be reached or answered temporarily ('.mb_substr((string) $outcome->reason, 0, 200).'). The item was kept.');
+        }
+
+        DB::transaction(fn () => DB::table('quarantine')->where('id', $item->getKey())->delete());
+
+        $learning = 'notRequested';
+        $fuzzy = 'notRequested';
+        $learningError = null;
+        $fuzzyError = null;
+
+        if ($learnAsHam) {
+            $learned = $this->rspamd->learnHam($stored);
+            $learning = self::learningStep($learned);
+            $learningError = $learned->result === LearnResult::Failed ? $learned->error : null;
+
+            if ($learned->succeeded()) {
+                [$fuzzy, $fuzzyError] = self::fuzzyStep($this->rspamd->fuzzyAdd($stored, self::FLAG_WANTED));
             }
+        }
 
-            if (! $outcome->isAccepted()) {
-                throw ProblemException::temporaryFailure('mailServer', 'delivery', 'The mail server could not be reached or answered temporarily ('.mb_substr((string) $outcome->reason, 0, 200).'). The item was kept.');
-            }
+        $report = new ActionReport((int) $item->getKey(), (string) $item->getRawOriginal('qid'), $learnAsHam ? 'release' : 'releaseWithoutLearning', 'done', $learning, $fuzzy, $learningError, $fuzzyError);
+        $details = $this->details($item, $bulkRequestId, $principal === null) + ['action' => $report->action, 'steps' => $report->steps()];
 
-            DB::transaction(fn () => DB::table('quarantine')->where('id', $item->getKey())->delete());
+        try {
+            $this->audit->record(AuditEventType::QuarantineItemRelease, true, $principal, self::target($item), null, null, $details);
+        } catch (Throwable $e) {
+            Log::error('The audit record of a quarantine release could not be written; the message was delivered and the item removed.', [
+                'eventType' => AuditEventType::QuarantineItemRelease->value,
+                'actor' => $principal?->logLabel() ?? 'quarantineLink',
+                'target' => self::target($item),
+                'details' => $details,
+                'error' => $e->getMessage(),
+            ]);
 
-            $learning = 'notRequested';
-            $fuzzy = 'notRequested';
-            $learningError = null;
-            $fuzzyError = null;
+            throw new RuntimeException('The release was carried out, but its audit record could not be written.', 0, $e);
+        }
 
-            if ($learnAsHam) {
-                $learned = $this->rspamd->learnHam($stored);
-                $learning = self::learningStep($learned);
-                $learningError = $learned->result === LearnResult::Failed ? $learned->error : null;
-
-                if ($learned->succeeded()) {
-                    [$fuzzy, $fuzzyError] = self::fuzzyStep($this->rspamd->fuzzyAdd($stored, self::FLAG_WANTED));
-                }
-            }
-
-            $report = new ActionReport((int) $item->getKey(), (string) $item->getRawOriginal('qid'), $learnAsHam ? 'release' : 'releaseWithoutLearning', 'done', $learning, $fuzzy, $learningError, $fuzzyError);
-            $details = $this->details($item, $bulkRequestId) + ['action' => $report->action, 'steps' => $report->steps()];
-
-            try {
-                $this->audit->record(AuditEventType::QuarantineItemRelease, true, $principal, self::target($item), null, null, $details);
-            } catch (Throwable $e) {
-                Log::error('The audit record of a quarantine release could not be written; the message was delivered and the item removed.', [
-                    'eventType' => AuditEventType::QuarantineItemRelease->value,
-                    'actor' => $principal->logLabel(),
-                    'target' => self::target($item),
-                    'details' => $details,
-                    'error' => $e->getMessage(),
-                ]);
-
-                throw new RuntimeException('The release was carried out, but its audit record could not be written.', 0, $e);
-            }
-
-            return $report;
-        });
+        return $report;
     }
 
     public function learnAsSpam(Principal $principal, int $id, ?string $ifMatch, ?string $bulkRequestId = null): ActionReport
@@ -144,14 +147,36 @@ class QuarantineActionService
 
     public function delete(Principal $principal, int $id, ?string $ifMatch, ?string $bulkRequestId = null): void
     {
-        $this->locked($principal, $id, $ifMatch, function (QuarantineItem $item) use ($principal, $bulkRequestId): bool {
-            DB::transaction(function () use ($principal, $item, $bulkRequestId): void {
-                DB::table('quarantine')->where('id', $item->getKey())->delete();
-                $this->audit->record(AuditEventType::QuarantineItemDeletion, true, $principal, self::target($item), null, null, $this->details($item, $bulkRequestId));
-            });
+        $this->locked($principal, $id, $ifMatch, fn (QuarantineItem $item) => $this->remove($item, $principal, $bulkRequestId), withMessage: false);
+    }
 
-            return true;
-        }, withMessage: false);
+    private function remove(QuarantineItem $item, ?Principal $principal, ?string $bulkRequestId): void
+    {
+        DB::transaction(function () use ($principal, $item, $bulkRequestId): void {
+            DB::table('quarantine')->where('id', $item->getKey())->delete();
+            $this->audit->record(AuditEventType::QuarantineItemDeletion, true, $principal, self::target($item), null, null, $this->details($item, $bulkRequestId, $principal === null));
+        });
+    }
+
+    /** The notification token grants access only to its item, while its recipient has the quarantine ACL. */
+    public function confirmNotification(#[\SensitiveParameter] string $token, bool $release): void
+    {
+        $id = (int) $this->query->notificationItem($token)->getKey();
+        $lock = $this->locks->acquire($id) ?? throw ProblemException::quarantineItemBusy();
+        try {
+            TimeLimit::raise(120);
+            $item = $this->query->notificationItem($token, withMessage: $release);
+            if ((int) $item->getKey() !== $id) {
+                throw new NotFoundHttpException;
+            }
+            if ($release) {
+                $this->deliver($item, null, false, null);
+            } else {
+                $this->remove($item, null, null);
+            }
+        } finally {
+            QuarantineItemLock::release($lock);
+        }
     }
 
     /**
@@ -235,13 +260,14 @@ class QuarantineActionService
     /**
      * @return array<string, mixed>
      */
-    private function details(QuarantineItem $item, ?string $bulkRequestId): array
+    private function details(QuarantineItem $item, ?string $bulkRequestId, bool $notification = false): array
     {
         return array_filter([
             'queueId' => (string) $item->getRawOriginal('qid'),
             'recipient' => (string) $item->getRawOriginal('rcpt'),
             'sender' => (string) $item->getRawOriginal('sender'),
             'bulkRequestId' => $bulkRequestId,
+            'notificationLink' => $notification ?: null,
         ], fn (mixed $v): bool => $v !== null);
     }
 }

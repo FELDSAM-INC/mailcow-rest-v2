@@ -38,7 +38,7 @@ final class QuarantineItemDetailsResource
      *
      * @return list<array{name: string, score: int|float, options: list<string>}>
      */
-    private static function symbols(mixed $raw): array
+    public static function symbols(mixed $raw): array
     {
         $decoded = is_string($raw) ? json_decode($raw, true) : null;
 
@@ -67,7 +67,7 @@ final class QuarantineItemDetailsResource
     /**
      * @return list<string>
      */
-    private static function strings(mixed $raw): array
+    public static function strings(mixed $raw): array
     {
         $decoded = is_string($raw) ? json_decode($raw, true) : $raw;
 

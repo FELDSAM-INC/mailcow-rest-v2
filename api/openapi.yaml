@@ -650,6 +650,10 @@ paths:
     $ref: './modules/forwarding-hosts/_index.yaml#/~1forwarding-hosts~1{forwardingHostAddress}'
   /capabilities/routing:
     $ref: './modules/routing-capabilities/_index.yaml#/~1capabilities~1routing'
+  /quarantine-links/preview:
+    $ref: './modules/quarantine/_index.yaml#/~1quarantine-links~1preview'
+  /quarantine-links/confirmation:
+    $ref: './modules/quarantine/_index.yaml#/~1quarantine-links~1confirmation'
   /quarantine:
     $ref: './modules/quarantine/_index.yaml#/~1quarantine'
   /quarantine/bulk-actions:

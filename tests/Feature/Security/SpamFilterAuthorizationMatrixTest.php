@@ -20,6 +20,10 @@ use Tests\TestCase;
  * object-level scope of each role answers "not found", identical to an unknown object.
  *
  * Mailbox users act on their own mailbox: `alice` holds every flag, `bob` none of the six.
+ *
+ * The feature's two notification link operations are not part of the matrix: they are public, the
+ * link's secret is their credential whoever is signed in, and
+ * Tests\Feature\Quarantine\QuarantineNotificationLinkTest covers their callers.
  */
 class SpamFilterAuthorizationMatrixTest extends TestCase
 {
@@ -38,6 +42,9 @@ class SpamFilterAuthorizationMatrixTest extends TestCase
         'domainAdminKey',
         'domainAdminReadOnlyKey',
     ];
+
+    /** Public operations whose credential is a notification link's secret, not the caller. */
+    private const LINK_OPERATIONS = ['previewQuarantineLink', 'confirmQuarantineLink'];
 
     /** Who may use an operation: `ok`, `forbidden`, `flag` (a missing flag) or `attribute`. */
     private const ADMIN_ONLY = ['admin' => 'ok', 'domainAdmin' => 'forbidden', 'mailbox' => 'forbidden'];
@@ -305,7 +312,7 @@ class SpamFilterAuthorizationMatrixTest extends TestCase
     {
         $operations = FeatureRegistry::load()->features['006-quarantine-spam-policy']['operations'];
 
-        $this->assertCount(42, $operations);
-        $this->assertEqualsCanonicalizing($operations, array_keys(self::requests()));
+        $this->assertCount(42, self::requests());
+        $this->assertEqualsCanonicalizing($operations, [...array_keys(self::requests()), ...self::LINK_OPERATIONS]);
     }
 }

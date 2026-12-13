@@ -1,0 +1,48 @@
+post:
+  operationId: confirmQuarantineLink
+  tags: [Quarantine]
+  summary: Confirm a notification link action
+  description: |
+    Releases or deletes the one item of a quarantine notification link after the recipient confirmed
+    it (legacy `qhandler.php`). The secret of the email's link is sent in the JSON body, never in the
+    address, and is the only credential: the operation works signed in or not, and needs the browser
+    session's anti-forgery token like every session request. API keys are refused
+    (`403 session-required`).
+
+    The recipient's mailbox and its quarantine permission are checked again while the item is locked;
+    otherwise, and for an unknown or used link, the answer is `404` without telling why. `release`
+    delivers the message in the configured release format and removes the item; nothing is learned.
+    `delete` removes the item. Both are audited without an actor (`notificationLink` in the record's
+    details). A link works once: afterwards the item is gone.
+
+    Previews and confirmations together are limited to 60 a minute per client address (`429`).
+  security:
+    - sessionCookie: []
+      csrfToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/schemas/QuarantineLinkRequest.yaml'
+  responses:
+    '204':
+      $ref: '../../components/responses/NoContent.yaml'
+    '400':
+      $ref: '../../components/responses/BadRequest.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+    '409':
+      $ref: '../../components/responses/QuarantineLinkConflict.yaml'
+    '415':
+      $ref: '../../components/responses/UnsupportedMediaType.yaml'
+    '422':
+      $ref: '../../components/responses/ValidationFailed.yaml'
+    '429':
+      $ref: '../../components/responses/TooManyRequests.yaml'
+    '500':
+      $ref: '../../components/responses/InternalError.yaml'
+    '503':
+      $ref: '../../components/responses/QuarantineLinkTemporaryFailure.yaml'

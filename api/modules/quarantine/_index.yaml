@@ -25,3 +25,7 @@
   $ref: './quarantine-notification-bulk-actions.yaml'
 /mailboxes/{mailbox}/quarantine-notification-settings:
   $ref: './mailbox-quarantine-notification-settings.yaml'
+/quarantine-links/preview:
+  $ref: './quarantine-link-preview.yaml'
+/quarantine-links/confirmation:
+  $ref: './quarantine-link-confirmation.yaml'

@@ -39,9 +39,9 @@ class ReleaseMessageFactory
         return new RawMessage((string) preg_replace('/^X-Spam-Flag: (.*)/m', 'X-Pre-Release-Spam-Flag: $1', $stored));
     }
 
-    public function attachment(string $stored, string $qid, string $sender, string $recipient, Principal $actor): Email
+    public function attachment(string $stored, string $qid, string $sender, string $recipient, ?Principal $actor): Email
     {
-        $language = $this->languageOf($actor);
+        $language = $actor === null ? $this->config->defaultLanguage() : $this->languageOf($actor);
 
         return (new Email)
             ->from(new Address($sender))

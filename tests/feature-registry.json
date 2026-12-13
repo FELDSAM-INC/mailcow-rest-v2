@@ -452,6 +452,8 @@
                 "getQuarantineItem",
                 "deleteQuarantineItem",
                 "releaseQuarantineItem",
+                "previewQuarantineLink",
+                "confirmQuarantineLink",
                 "learnQuarantineItemAsSpam",
                 "downloadQuarantineMessage",
                 "downloadQuarantineAttachment",

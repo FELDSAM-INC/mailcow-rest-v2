@@ -72,6 +72,32 @@ follow their existing byte limit. A detail view without attachment permission sk
 decoding. Regression tests cover nested multipart input below the raw-byte limit, ordinary MIME
 fixtures, permission-limited previews, and unchanged raw downloads.
 
+## Quarantine notification links
+
+The release and delete links of notification emails (`/qhandler/<action>/<secret>`) are the only
+operations of this API that change mailcow data without sign-in. The secret is mailcow's `qhash`,
+which the notifier writes into the email; the link's holder is the authorised party, as in legacy.
+
+- Opening a link never changes an item. nginx answers `GET` and `HEAD` with the web app's entry
+  page and sends neither the secret nor a query or referrer to the web app's container. The
+  operations are `POST` only, so mail clients, link scanners and prefetching cannot confirm.
+- `previewQuarantineLink` and `confirmQuarantineLink` read the secret from the JSON body only, need
+  the browser session's anti-forgery token, refuse cross-site requests and API keys, and share a
+  limit of 60 requests a minute per client address.
+- The recipient must be a mailbox with the quarantine permission. A confirmation checks this again
+  while it holds the item's lock, and releases without learning, or deletes, exactly this item.
+- The preview returns headers and the spam filter's verdict, never the body or attachments.
+- Public errors carry no mail server answer and name no dependency. Unknown, used and no longer
+  permitted links answer the same `404`.
+- The secret is never returned, audited or logged: the access log is off for link addresses, the
+  database connection masks bindings in exception messages, and confirmations are audited without
+  an actor as `notificationLink`.
+- The classic page's form post to the same address still reaches mailcow's `qhandler.php`, which is
+  upstream behaviour outside this API.
+
+Regression tests: `tests/Feature/Quarantine/QuarantineNotificationLinkTest.php`, the web app's
+`tests/e2e/quarantine/notification-link.spec.ts` and the installer's `scripts/test-nginx.py`.
+
 ## Sync-job credential destinations
 
 API v2 requires a non-empty remote password in the same request when an edit changes the IMAP

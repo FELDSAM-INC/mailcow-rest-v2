@@ -2093,15 +2093,21 @@ in `details`; a rate limit `{type: rateLimit, id: <object>}`; a bucket `{type: r
 
 Feature 006. Written for every release of a quarantine item (`POST /quarantine/{itemId}/release`),
 every `release` or `releaseWithoutLearning` item of a bulk action
-(`POST /quarantine/bulk-actions`) and every refusal. The record is written after the delivery,
-which cannot be taken back; when it cannot be written, the answer is `500` and the complete record
-is logged at error level instead.
+(`POST /quarantine/bulk-actions`), every release confirmed through a notification link
+(`POST /quarantine-links/confirmation`) and every refusal of the signed-in operations. The record
+is written after the delivery, which cannot be taken back; when it cannot be written, the answer is
+`500` and the complete record is logged at error level instead.
+
+A release through a notification link has no actor: the link's secret is the credential, whoever is
+signed in. Its record carries `notificationLink`, and never the secret. Refused link requests are
+not audited.
 
 | Key | Type | Meaning | Present |
 |---|---|---|---|
 | `queueId` | string | The mail server's queue identifier of the item. | always when the item exists |
 | `recipient` | string | The item's recipient mailbox. | always when the item exists |
 | `sender` | string | The stored envelope sender. | always when the item exists |
+| `notificationLink` | boolean | `true`: confirmed through the link of a notification email, without an actor. | on releases through a notification link |
 | `action` | string | `release` (with ham learning) or `releaseWithoutLearning`. | on success |
 | `steps` | object | `delivery` (`done`), `learning` (`done`, `alreadyLearned`, `failed`, `notRequested`) and `fuzzy` (`done`, `skipped`, `failed`, `notRequested`). | on success |
 | `bulkRequestId` | string | The bulk request the item belongs to. | on records of bulk items |
@@ -2137,13 +2143,16 @@ is written in the transaction that removes the item.
 ## quarantineItemDeletion
 
 Feature 006. Written for every deletion of a quarantine item (`DELETE /quarantine/{itemId}`), every
-`delete` item of a bulk action and every refusal, in the transaction that removes the item.
+`delete` item of a bulk action, every deletion confirmed through a notification link
+(`POST /quarantine-links/confirmation`, without an actor and with `notificationLink`) and every
+refusal of the signed-in operations, in the transaction that removes the item.
 
 | Key | Type | Meaning | Present |
 |---|---|---|---|
 | `queueId` | string | The mail server's queue identifier of the item. | always when the item exists |
 | `recipient` | string | The item's recipient mailbox. | always when the item exists |
 | `sender` | string | The stored envelope sender. | always when the item exists |
+| `notificationLink` | boolean | `true`: confirmed through the link of a notification email, without an actor. | on deletions through a notification link |
 | `bulkRequestId` | string | The bulk request the item belongs to. | on records of bulk items |
 | `targetIds` | array of strings | See "Refusal records". | on a refused bulk request |
 | `bulkAction` | string | See "Refusal records". | on a refused bulk request |

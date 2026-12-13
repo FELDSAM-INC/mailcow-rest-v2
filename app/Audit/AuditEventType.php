@@ -391,8 +391,10 @@ enum AuditEventType: string
             self::ImpersonationStart => ['targetRole', ...self::ACCOUNT_SWITCH_REFUSAL],
             self::ImpersonationEnd => ['endedBy', 'endReason', 'durationSeconds', ...self::REFUSAL],
             self::WebmailSignInOnBehalf => [...self::ACCOUNT_SWITCH_REFUSAL],
-            self::QuarantineItemRelease, self::QuarantineItemSpamLearning => [...self::QUARANTINE_ITEM, 'action', 'steps', ...self::BULK, ...self::SPAM_FILTER_REFUSAL],
-            self::QuarantineItemDeletion => [...self::QUARANTINE_ITEM, ...self::BULK, ...self::SPAM_FILTER_REFUSAL],
+            // `notificationLink`: a release or deletion confirmed through a notification link, without an actor.
+            self::QuarantineItemRelease => [...self::QUARANTINE_ITEM, 'notificationLink', 'action', 'steps', ...self::BULK, ...self::SPAM_FILTER_REFUSAL],
+            self::QuarantineItemSpamLearning => [...self::QUARANTINE_ITEM, 'action', 'steps', ...self::BULK, ...self::SPAM_FILTER_REFUSAL],
+            self::QuarantineItemDeletion => [...self::QUARANTINE_ITEM, 'notificationLink', ...self::BULK, ...self::SPAM_FILTER_REFUSAL],
             self::QuarantineSettingsUpdate => ['changes', ...self::REFUSAL],
             self::QuarantineNotificationSettingsUpdate => ['changes', ...self::BULK, ...self::SPAM_FILTER_REFUSAL],
             self::SpamScoreUpdate, self::SpamScoreReset => ['changes', ...self::SPAM_FILTER_REFUSAL],

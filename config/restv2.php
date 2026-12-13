@@ -408,6 +408,10 @@ return [
         // Seconds an item lock lives at most (research R4); it exceeds the worst case of a release
         // (delivery, learning and fuzzy hashes, 30 s each). Tests lower it.
         'lock_ttl' => 300,
+        // Previews and confirmations of notification links per client address and window (seconds).
+        // Not a setting: tests lower it.
+        'link_max_attempts' => 60,
+        'link_window' => 60,
         // Bytes the template check may print (the renderings of both datasets); more is refused as
         // a render error. Not a setting: tests lower it.
         'output_limit' => 8388608,

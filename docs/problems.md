@@ -125,7 +125,7 @@ extension members.
 
 - **Type**: `/api/v2/problems/too-many-requests`
 - **Status**: 429
-- **Meaning**: A rate limit was reached. Two operations use it:
+- **Meaning**: A rate limit was reached. These operations use it:
   - Sign-in throttling (feature 001). After 10 failed sign-ins for the same username and client
     address within 15 minutes, further attempts are refused without checking credentials. Failed
     second factors have their own count per username and client address, which a correct password
@@ -134,6 +134,8 @@ extension members.
   - DNS diagnostics (feature 010). Each caller (a user or an API key) may start 10 runs per minute
     (configurable). Every diagnostics result and every refusal carry `RateLimit-Limit`,
     `RateLimit-Remaining` and `RateLimit-Reset`, so clients can see the limit before reaching it.
+  - Quarantine notification links (feature 006). Each client address may send 60 previews and
+    confirmations a minute, counted together, whether the link exists or not.
 - **Extension members**: `retryAfter`, the number of seconds until the next attempt is considered.
   The `Retry-After` header carries the same value.
 - **Client action**: Tell the user when to try again. Do not retry automatically.
@@ -831,7 +833,8 @@ started is `outcome-unknown`.
   The item is kept and nothing was learned. When the mail server cannot be reached, times out or
   answers `4xx`, the answer is `temporary-failure` with `dependency: mailServer` instead. In a bulk
   action, the item gets the outcome `refused` with this problem.
-- **Extension members**: `smtpCode` (500–599) and `smtpResponse`, the mail server's answer.
+- **Extension members**: `smtpCode` (500–599) and `smtpResponse`, the mail server's answer. The
+  public confirmation of a notification link (`confirmQuarantineLink`) sends neither.
 - **Client action**: Show the mail server's answer. Delete the item, or fix the cause (for example
   recreate the mailbox) and release it again.
 

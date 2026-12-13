@@ -1,0 +1,38 @@
+type: object
+description: |
+  What the confirmation screen of a notification link shows: the message's headers and the spam
+  filter's verdict. Never the body, attachments, the client address or the link's secret.
+additionalProperties: false
+required: [subject, headerFrom, sender, recipients, score, action, filterAction, symbols, fuzzyHashes]
+properties:
+  subject:
+    type: string
+    description: The Subject header, or the stored subject when the headers cannot be parsed. May be empty.
+  headerFrom:
+    type: string
+    description: The From header. Empty when the headers cannot be parsed.
+  sender:
+    type: string
+    description: The stored envelope sender.
+  recipients:
+    type: array
+    description: The To, Cc and Bcc addresses, then the item's recipient mailbox (`envelope`).
+    items:
+      $ref: './QuarantineRecipient.yaml'
+  score:
+    type: [number, 'null']
+    description: The spam score.
+  action:
+    $ref: './QuarantineItemAction.yaml'
+  filterAction:
+    type: string
+    maxLength: 20
+    description: The stored action verbatim, for example `reject` or `add header`.
+  symbols:
+    type: array
+    items:
+      $ref: './QuarantineSymbol.yaml'
+  fuzzyHashes:
+    type: array
+    items:
+      type: string

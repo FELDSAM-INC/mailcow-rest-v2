@@ -1,0 +1,15 @@
+type: object
+description: |
+  The link of a quarantine notification email (`/qhandler/<action>/<secret>`), sent in the body so
+  that the secret never appears in an address or a log.
+required: [token, action]
+properties:
+  token:
+    type: string
+    description: The link's secret, 64 lower-case hexadecimal characters. Never returned or logged.
+    pattern: '^[a-f0-9]{64}$'
+    writeOnly: true
+  action:
+    type: string
+    description: The link's action. A preview shows the same data for both.
+    enum: [release, delete]

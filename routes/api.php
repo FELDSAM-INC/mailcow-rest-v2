@@ -135,6 +135,7 @@ use App\Http\Controllers\Api\V2\QuarantineItemController;
 use App\Http\Controllers\Api\V2\QuarantineItemDownloadController;
 use App\Http\Controllers\Api\V2\QuarantineItemReleaseController;
 use App\Http\Controllers\Api\V2\QuarantineItemSpamLearningController;
+use App\Http\Controllers\Api\V2\QuarantineLinkController;
 use App\Http\Controllers\Api\V2\QuarantineNotificationBulkActionController;
 use App\Http\Controllers\Api\V2\QuarantineNotificationSettingsController;
 use App\Http\Controllers\Api\V2\QuarantineSettingsController;
@@ -1004,6 +1005,15 @@ Route::prefix('api/v2')->middleware('api.v2')->group(function (): void {
             ->middleware(['restv2.csrf', 'restv2.not-impersonating', 'restv2.pending'])
             ->defaults('restv2.audit', ['event' => 'ownRecoveryEmailChange', 'target' => 'recoveryEmail'])
             ->name('own-recovery-email.update');
+    });
+
+    // Quarantine notification links (legacy qhandler.php): the secret of a notification email is
+    // the capability, so browser sessions use them signed in or not, with the anti-forgery token.
+    // Both are POST: opening or prefetching a link never reaches them. Throttled per client address
+    // (QuarantineLinkThrottle); the service audits confirmations.
+    Route::middleware(['restv2.auth:browser', 'restv2.csrf', 'restv2.pending:allow'])->group(function (): void {
+        Route::post('/quarantine-links/preview', [QuarantineLinkController::class, 'preview'])->name('quarantine-links.preview');
+        Route::post('/quarantine-links/confirmation', [QuarantineLinkController::class, 'confirm'])->name('quarantine-links.confirm');
     });
 
     // Password reset through the recovery address (feature 005 US3): browser sessions, signed in or

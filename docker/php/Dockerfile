@@ -54,8 +54,13 @@ RUN set -eux; \
 ARG PYTHON_MIN_VERSION=3.14.10-r0
 ARG LIBEXPAT_MIN_VERSION=2.10.0-r0
 ARG LIBXML2_MIN_VERSION=2.13.9-r5
+ARG BUSYBOX_MIN_VERSION=1.37.0-r32
+ARG OPENSSL_MIN_VERSION=3.5.10-r0
+ARG SQLITE_MIN_VERSION=3.54.1-r0
 RUN set -eux; \
+    apk upgrade --no-cache; \
     apk add --no-cache "python3>=${PYTHON_MIN_VERSION}" "libexpat>=${LIBEXPAT_MIN_VERSION}" "libxml2>=${LIBXML2_MIN_VERSION}" \
+        "busybox>=${BUSYBOX_MIN_VERSION}" "openssl>=${OPENSSL_MIN_VERSION}" "sqlite-libs>=${SQLITE_MIN_VERSION}" \
         py3-jinja2 py3-markupsafe py3-html2text; \
     python3 -I -c "import re, json, jinja2.sandbox, html2text"
 

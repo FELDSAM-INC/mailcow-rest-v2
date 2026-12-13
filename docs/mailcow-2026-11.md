@@ -2,8 +2,8 @@
 
 This implementation targets upstream tag `2026-11`, commit
 `88fbaa459a5cd5843c2c7cb06ee2928e2a78b9e6`, and database schema `02112026_1600`.
-Community Preview 7 requires this schema. Upgrade mailcow first, then update both addon images.
-Preview 6 was the final release supporting the September/October schema. Upstream November
+Releases since Community Preview 7, including 1.0.0, require this schema. Upgrade mailcow first, then
+update both addon images. Preview 6 was the final release supporting the September/October schema. Upstream November
 patch releases through `2026-11b` use the same schema.
 
 ## New administration controls

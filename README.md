@@ -24,7 +24,7 @@ Deployment is separate from local development; see [Installation](#installation)
 
 ## Supported mailcow releases
 
-Community Preview 7 requires the November 2026 mailcow schema (`02112026_1600`). Update mailcow
+This version requires the November 2026 mailcow schema (`02112026_1600`). Update mailcow
 before upgrading the addon. Upstream releases `2026-11`, `2026-11a` and `2026-11b` declare this schema.
 Use the latest patched upstream release. The API checks the database before migrations and startup.
 A future schema change needs a matching fixture and a validated API release.

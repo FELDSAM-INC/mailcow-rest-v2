@@ -236,6 +236,6 @@ class UpdateDomainAdminTest extends TestCase
 
         config(['restv2.skip_sogo' => true]);
         $this->patchDomain(['globalAddressList' => true])->assertOk();
-        $this->assertSame(1, $this->memcached()->flushCount()); // @phpstan-ignore method.alreadyNarrowedType
+        $this->assertSame(1, $this->memcached()->flushCount());
     }
 }

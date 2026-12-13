@@ -42,7 +42,7 @@ class SocketLmtpClientTest extends TestCase
         $client->close();
 
         $this->assertSame([LmtpResult::DELIVERED, 250], [$result->status, $result->code]);
-        $log = $this->server?->log() ?? [];
+        $log = $this->server->log();
         $this->assertContains('C: LHLO mail.example.org', $log);
         $this->assertContains('C: MAIL FROM:<noreply@mail.example.org>', $log);
         $this->assertContains('C: RCPT TO:<alice@example.org>', $log);
@@ -62,7 +62,7 @@ class SocketLmtpClientTest extends TestCase
         $this->assertSame(LmtpResult::DELIVERED, $first->status);
         $this->assertSame([LmtpResult::TEMPORARY_FAILURE, 452, '4.2.2 Mailbox is full'], [$second->status, $second->code, $second->text]);
         $this->assertSame([LmtpResult::PERMANENT_FAILURE, 552], [$third->status, $third->code]);
-        $log = $this->server?->log() ?? [];
+        $log = $this->server->log();
         $this->assertCount(1, array_filter($log, fn (string $l): bool => str_starts_with($l, 'C: LHLO')), 'One connection for all messages.');
         $this->assertCount(2, array_filter($log, fn (string $l): bool => $l === 'C: RSET'));
     }
@@ -98,6 +98,6 @@ class SocketLmtpClientTest extends TestCase
         $this->assertTrue($result->isTemporary());
         $this->assertStringContainsString('timeout', $result->text);
         $this->assertLessThan(1.9, microtime(true) - $started);
-        $this->assertNotContains('C: .', $this->server?->log() ?? []);
+        $this->assertNotContains('C: .', $this->server->log());
     }
 }

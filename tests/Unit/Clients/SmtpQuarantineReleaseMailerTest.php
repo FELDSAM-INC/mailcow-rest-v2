@@ -70,7 +70,7 @@ class SmtpQuarantineReleaseMailerTest extends TestCase
         $outcome = $this->mailer()->deliver(new RawMessage("Subject: Hi\r\n\r\nHello\r\n"), 'sender@example.net', 'alice@example.org');
 
         $this->assertTrue($outcome->isAccepted());
-        $received = $this->server?->received() ?? [];
+        $received = $this->server->received();
         $this->assertSame('EHLO quarantine', $received[0]);
         $this->assertSame('MAIL FROM:<sender@example.net>', $received[1]);
         $this->assertSame('RCPT TO:<alice@example.org>', $received[2]);
@@ -86,7 +86,7 @@ class SmtpQuarantineReleaseMailerTest extends TestCase
 
         $this->mailer()->deliver(new RawMessage("Subject: Dots\n\nfirst\n.hidden\n..two\nlast\n"), 'sender@example.net', 'alice@example.org');
 
-        $received = $this->server?->received() ?? [];
+        $received = $this->server->received();
         $data = $received[4];
         $this->assertIsArray($data);
         $raw = base64_decode((string) ($data['rawData'] ?? ''));

@@ -61,9 +61,26 @@ test('the sole package writer scans the assembled index before logging into GHCR
 })
 
 test('publication depends on successful contract, quality, schema tests, image and security jobs', () => {
-  assert.match(job('publish'), /needs: \[contract, quality, tests, image, security\]/)
+  assert.match(job('publish'), /needs: \[contract, quality, tests, tests-complete, image, security\]/)
   const condition = job('publish').match(/^    if: >-\n((?:      .*\n)+)/m)[1]
   assert.doesNotMatch(condition, /always\(\)|!cancelled\(\)/)
+})
+
+test('the suite runs in parts on every schema, and one job per schema joins them', () => {
+  const parts = job('tests')
+  const complete = job('tests-complete')
+  const schemas = "schema: ['2026-11', '2026-12a']"
+  assert.ok(parts.includes(schemas) && complete.includes(schemas))
+  assert.match(parts, /part: \[1, 2, 3, 4\]/)
+  assert.match(parts, /PHPUNIT_SHARD: \$\{\{ matrix\.part \}\}\/4/)
+  assert.match(parts, /composer test:shard/)
+  // A failed part must fail the joining job instead of leaving it skipped, which counts as passed.
+  assert.match(complete, /^    if: always\(\)$/m)
+  assert.match(complete, /if: needs\.tests\.result != 'success'\n        run: \|\n(?:          .*\n)*?          exit 1/)
+  // The same number of parts is expected when the coverage reports are joined.
+  assert.match(complete, /-e PHPUNIT_SHARDS=4 /)
+  assert.match(complete, /merge-contract-coverage\.php coverage-parts\/\*\/coverage\.json && php tests\/bin\/check-contract-coverage\.php/)
+  assert.match(complete, /^    name: Tests \(schema \$\{\{ matrix\.schema \}\}\)$/m)
 })
 
 test('release tags never run the pipeline again', () => {

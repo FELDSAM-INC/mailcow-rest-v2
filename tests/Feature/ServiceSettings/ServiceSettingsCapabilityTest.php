@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\ServiceSettings;
 
+use App\Auth\Role;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\ServiceSettings\ServiceSettingsFixtures;
 use Tests\TestCase;
@@ -31,6 +32,36 @@ class ServiceSettingsCapabilityTest extends TestCase
             'getServiceStatus' => ['GET', '/api/v2/settings/services/acme/status', null],
             'runServiceJobs' => ['POST', '/api/v2/settings/services/acme/job-runs', null],
             'listAcmeCertificateAuthorities' => ['GET', '/api/v2/acme-certificate-authorities', null],
+        ];
+    }
+
+    /**
+     * The interface decides from the identity whether to offer "Services", as it does for the
+     * features of mailcow 2026-11, so that its navigation needs no request of its own. The flag
+     * describes the installation, not the caller: every role gets it.
+     */
+    #[DataProvider('identityCallers')]
+    public function test_the_identity_reports_whether_service_settings_are_offered(string $username, Role $role): void
+    {
+        $f = $this->mailcow();
+        $f->domain('example.org');
+        $f->admin('admin', 'Passw0rd!', 'SSHA256');
+        $f->domainAdmin('reseller', ['example.org'], scheme: 'SSHA256');
+        $f->mailbox('alice@example.org', 'Passw0rd!', 'SSHA256');
+        $this->signInAs($username, $role);
+
+        $this->getJson('/api/v2/me')->assertOk()->assertJsonPath('data.features.serviceSettings', $this->serviceSettingsAvailable());
+    }
+
+    /**
+     * @return array<string, array{string, Role}>
+     */
+    public static function identityCallers(): array
+    {
+        return [
+            'administrator' => ['admin', Role::Admin],
+            'domain administrator' => ['reseller', Role::DomainAdmin],
+            'mailbox user' => ['alice@example.org', Role::MailboxUser],
         ];
     }
 

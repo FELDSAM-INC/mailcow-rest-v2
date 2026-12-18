@@ -9,6 +9,7 @@ use App\Models\Mailcow\SchemaVersion;
 use App\Services\Auth\SessionManager;
 use App\Services\Identity\IdentityService;
 use App\Services\Preferences\PreferencesService;
+use App\Services\ServiceSettings\ServiceSettingsAvailability;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -53,7 +54,11 @@ class IdentityResource extends JsonResource
             'authentication' => $authentication,
             'scope' => $identity->scope($principal)->toArray(),
             'permissions' => $identity->permissions($principal),
-            'features' => ['legacyApiKeys' => SchemaVersion::hasNovember2026Features(), 'syncSources' => SchemaVersion::hasNovember2026Features()],
+            'features' => [
+                'legacyApiKeys' => SchemaVersion::hasNovember2026Features(),
+                'syncSources' => SchemaVersion::hasNovember2026Features(),
+                'serviceSettings' => app(ServiceSettingsAvailability::class)->available(),
+            ],
             'pendingActions' => array_map(fn (PendingAction $a): string => $a->value, $identity->pendingActions($principal)),
         ];
 

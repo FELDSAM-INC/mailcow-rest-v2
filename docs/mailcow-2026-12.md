@@ -143,7 +143,8 @@ ACME.
 Administrators only. An administrator's read-only key may read and may neither change settings
 nor start jobs. The contract served at `/api/v2/docs` documents the bodies and the rules.
 
-**When it is offered.** `GET /capabilities/settings` reports `serviceSettings`: `true` when the
+**When it is offered.** `GET /capabilities/settings` reports `serviceSettings`, and so does
+`features` of the identity (`GET /me`), from which the interface builds its navigation: `true` when the
 installation has the table `service_settings`. Without it (mailcow 2026-11) every operation above
 answers `409` (`about:blank`, "Service settings require mailcow 2026-12."), as the operations that
 need mailcow 2026-11 do on older installations. A service that published nothing is `404`. A

@@ -180,7 +180,7 @@ deviations of each feature's spec ("Legacy Parity and Deliberate Deviations").
 | *form* private key modal, `SHOW_DKIM_PRIV_KEYS` | `exportDkimPrivateKey` (`GET /dkim-keys/{dkimName}/private-key`) |
 | ISPConfig DKIM DNS push (fork, `dkim_update_in_dns()`) | the `dnsPublication` outcome of every key change, `publishDkimDnsRecord` (`POST /dkim-keys/{dkimName}/dns-publication`) |
 | `add/mta-sts`, `edit/mta-sts`, *form* MTA-STS tab (`mailbox('add'\|'edit'\|'get', 'mta_sts')`) | `listMtaStsPolicies`, `createMtaStsPolicy`, `getMtaStsPolicy`, `updateMtaStsPolicy` (`/mta-sts-policies`) |
-| `ajax/dns_diagnostics.php`, *form* DNS button and zone file download | `runDnsDiagnostics` (`GET /dns-diagnostics/{diagnosticsName}`) |
+| `ajax/dns_diagnostics.php`, *form* DNS button and zone file download; since 2026-12 the groups Server, Mail delivery and Client setup, the states OK, Missing, Different and Optional with their counts, the active TLSA record with its key type and the standby record of the other ACME key (Redis `ACME_TLSA`) | `runDnsDiagnostics` (`GET /dns-diagnostics/{diagnosticsName}`): `group`, `state` and `tlsa` of each check, `stateSummary`, the check `tlsa-standby:25-<key type>` |
 | Server values rendered into the forms (default selector, key sizes, host name) | `getDnsCapabilities` (`GET /capabilities/dns`) |
 
 Unchanged in php-fpm: `/.well-known/mta-sts.txt` (`mta-sts.php`) serves the policies the API
@@ -205,3 +205,20 @@ real statuses and a valid zone file, RFC 7208 SPF evaluation, the address-record
 an IPv4-only match, MTA-STS records compared by tags, `EHLO` before `STARTTLS` for the TLSA probe,
 5 seconds per lookup, 30 seconds per run and 10 runs per minute per caller; audit records in the
 API's audit log instead of the `logs` table.
+
+DNS check of mailcow 2026-12 (feature 015, [notes](mailcow-2026-12.md#dns-check)): the rewritten
+rules apply on every supported mailcow release, because the check is the API's own. Taken over as
+they are: the three groups and their order, the four states and the count summary, TLSA as
+membership among the published records (optional while none is published, missing with a failing
+DANE once some are published without the active one), the standby record as an optional record,
+TLS reporting no longer optional, and the server-wide records inside the name in the zone file
+(the API left them out before). Deviations: a fifth state `notVerified` for a failed lookup or an
+unknown expected value, where legacy shows Missing or Optional; no DANE failure is claimed while
+the certificate cannot be read; several standby records come sorted by key type; `found` always
+lists every value found, and the client hides what legacy hides; legacy's hints are derived by
+the client from `tlsa.role` and `tlsa.daneFails` instead of being sent as messages.
+
+Other parity changes of 2026-12 (feature 015): the Apple connection profile writes `CalDAVPort` as
+an integer (`mobileconfig.php`), `ar-sa` is in the default list of interface languages
+(`$AVAILABLE_LANGUAGES`), and `deploy/nginx/site.restv2.custom` repeats
+`Strict-Transport-Security` with `max-age=31536000`.

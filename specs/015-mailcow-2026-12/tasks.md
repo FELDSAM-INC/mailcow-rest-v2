@@ -73,8 +73,10 @@ Sources:
 - [x] nginx: HSTS `max-age=31536000` in the copied site configuration.
 - [x] Contract, feature registry, problem types, audit events, `docs/mailcow-2026-12.md`,
   legacy inventory, roadmap allocation.
-- [ ] Interface (repository `mailcowui-ng`, `specs/015-mailcow-2026-12/tasks.md` there): the DNS
+- [x] Interface (repository `mailcowui-ng`, `specs/015-mailcow-2026-12/tasks.md` there): the DNS
   check, Services → ACME, the domain search in the domain administrator form, `ar-sa`.
+- [x] The identity says whether service settings are offered (`features.serviceSettings`), so
+  that the interface's navigation needs no request of its own.
 
 Release publication additionally requires fresh sequential full Codex Security scans of both
 final application commits, following the root AGENTS.md rule.
@@ -115,8 +117,20 @@ Service settings and the ACME reference data (18 December 2026, branch `wt/015-s
   from upstream's files (`published` aside), and the API's code reads the real `mailcow-pm status`
   answer into documents that are valid against the contract. The tests use that status answer,
   anonymised (`tests/fixtures/service-settings/recorded/pm-status-acme.json`).
-- Still to check on the staging mailcow before a release: a save, a reset and "Check now" through
-  dockerapi 2.17 end to end (the `reload` and `run` answers, `source: service` afterwards), the
-  duration of a status read (the sample's timing was not captured), a status with certificates
-  per mail domain, CA certificates and DNS access data, and dockerapi's answer on a 2026-11
-  installation.
+
+After both parts were joined (18 December 2026):
+
+- The whole suite passed once locally on the `2026-12a` fixture (10,699 tests, 85 skipped), and CI
+  runs it on both schemas for every commit on `main`: green on the commit that says in the identity
+  whether service settings are offered (`43d97e8`), in 11 minutes, with the parts split by the
+  times of that local run.
+- The maintainer installed `latest` (API `43d97e8`, interface `4186185c`, installer branch
+  `work/next-release` through Ansible) on the staging mailcow 2026-12a (acme 2.00, dockerapi 2.17,
+  rspamd 4.3.2, SOGo 5.12.14) and confirmed that it works. Before that, on the first images with
+  the December schema, System & Containers without the certificate copy and the webmail hand-off
+  were confirmed there. The list handed over for the last check named the DNS check with the
+  record for switching, the ACME page with a save, a reset and "Check now", the audit records and
+  the phone navigation.
+- Not exercised on a real server: a status with certificates per mail domain, CA certificates and
+  DNS access data, and dockerapi 2.16's answer to the `pm` task on a 2026-11 installation. Tests
+  cover these with recorded and constructed answers.

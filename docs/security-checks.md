@@ -304,6 +304,18 @@ name as a regular expression. A local part may contain `| * + ? ^ $ { }`, so a m
 domains, as addresses of its own in SOGo. The statement now uses `FIND_IN_SET`, as upstream does.
 The other `REGEXP` conditions of the API quote the address first.
 
+## Address echo request of the DNS check
+
+The DNS check learns the server's public addresses from mailcow's echo service, over plain HTTP as
+mailcow asks it (`http://ip4.mailcow.email`, `http://ip6.mailcow.email`, or the URLs set with
+`RESTV2_IP_ECHO_URL_IPV4` and `RESTV2_IP_ECHO_URL_IPV6`). Up to version 1.1.1 the request followed
+redirects. Whoever answered in place of the echo service, on the network path or at a configured
+URL, could therefore send the API's request to an address of their choice, including a service
+that only the mailcow network reaches, and have an address-shaped answer taken as the server's
+address. The request no longer follows redirects, as legacy's does not; only the body of the
+first answer is read, and only when it is one IP address of the asked family. Set
+`RESTV2_PUBLIC_IPV4` and `RESTV2_PUBLIC_IPV6` to avoid the request altogether.
+
 ## Internal service trust boundary
 
 The Docker API client requires HTTPS and rejects HTTP redirects.

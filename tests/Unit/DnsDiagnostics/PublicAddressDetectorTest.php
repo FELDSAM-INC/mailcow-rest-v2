@@ -31,6 +31,10 @@ class PublicAddressDetectorTest extends TestCase
             $this->sent[] = ['url' => rtrim($request->url(), '/'), 'options' => $options];
             $answer = $this->answers[rtrim($request->url(), '/')] ?? null;
 
+            if (is_string($answer) && str_starts_with($answer, 'redirect:')) {
+                return Http::response('', 302, ['Location' => substr($answer, 9)]);
+            }
+
             return $answer === null ? Http::failedConnection() : Http::response($answer);
         });
     }
@@ -53,6 +57,28 @@ class PublicAddressDetectorTest extends TestCase
         $this->assertSame(['v4', 'v6'], array_map(fn (array $s): mixed => $s['options']['force_ip_resolve'] ?? null, $this->sent));
         $this->assertLessThanOrEqual(5, $this->sent[0]['options']['timeout']);
         $this->assertLessThanOrEqual(3, $this->sent[0]['options']['connect_timeout']);
+    }
+
+    /**
+     * The echo service is asked over plain HTTP, as mailcow asks it. Whoever answers in its place
+     * must not be able to send the API to an address of its choice, such as a service that only
+     * the mailcow network reaches: a redirect is not followed, as legacy's request does not
+     * follow one, and the address is unknown.
+     */
+    public function test_a_redirect_from_the_echo_service_is_not_followed(): void
+    {
+        $this->answers = [
+            'http://ip4.mailcow.email' => 'redirect:http://rspamd:11334/stat',
+            'http://ip6.mailcow.email' => 'redirect:http://ip4.mailcow.email',
+            'http://rspamd:11334/stat' => '192.0.2.99',
+        ];
+
+        $this->assertSame(['ipv4' => null, 'ipv6' => null], $this->detect());
+
+        $this->assertSame(['http://ip4.mailcow.email', 'http://ip6.mailcow.email'], array_column($this->sent, 'url'));
+        foreach ($this->sent as $sent) {
+            $this->assertFalse($sent['options']['allow_redirects']);
+        }
     }
 
     public function test_invalid_answers_are_unknown_and_a_missing_ipv6_answer_means_no_ipv6(): void

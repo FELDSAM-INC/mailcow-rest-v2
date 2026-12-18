@@ -57,7 +57,11 @@ class PublicAddressDetector
     private function ask(string $url, string $family, int $flag): ?string
     {
         try {
+            // The answer comes over plain HTTP, so anyone on the path can write it. A redirect is
+            // not followed (legacy's request does not follow one either): it would let that
+            // party send this request to an address only the mailcow network reaches.
             $response = Http::withOptions(['force_ip_resolve' => $family])
+                ->withoutRedirecting()
                 ->connectTimeout(min(3, max(1, (int) config('restv2.dns.lookup_timeout', 5))))
                 ->timeout(max(1, (int) config('restv2.dns.lookup_timeout', 5)))
                 ->get($url);

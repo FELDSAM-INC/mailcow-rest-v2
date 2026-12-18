@@ -98,4 +98,21 @@ interface DockerApiClient
      * @throws DockerApiTimeout when no answer arrived within 5 seconds
      */
     public function hostStats(): array;
+
+    /**
+     * Feature 015: asks mailcow's process manager in the running container of a compose service
+     * (dockerapi exec `cmd: pm`, mailcow 2026-12) for one of the three tasks. The request is
+     * built from the task alone: no job name, no command and no arguments can be sent, and the
+     * process manager's `call` task has no case. The answer is the process manager's own JSON
+     * object, not dockerapi's `{type, msg}`:
+     *
+     *  - `ok: true` is a success whose data is the decoded answer;
+     *  - `ok: false` (the process manager's or dockerapi's error), no running container, and an
+     *    answer without `ok` (a dockerapi that does not know the command) are failures;
+     *  - a container service that cannot be reached is an unreachable failure;
+     *  - a timeout has an unknown outcome. The timeout is DOCKER_TIMEOUT unless given.
+     *
+     * It never throws.
+     */
+    public function processManager(string $service, ProcessManagerTask $task, ?float $timeout = null): DockerCallResult;
 }

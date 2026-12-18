@@ -7,6 +7,7 @@ use App\Clients\DockerApi\DockerApiClient;
 use App\Clients\DockerApi\DockerApiTimeout;
 use App\Clients\DockerApi\DockerApiUnreachable;
 use App\Clients\DockerApi\DockerCallResult;
+use App\Clients\DockerApi\ProcessManagerTask;
 use Carbon\CarbonImmutable;
 use Closure;
 use PHPUnit\Framework\Assert;
@@ -36,8 +37,11 @@ use Tests\Support\Monitoring\MonitoringFixtures;
  */
 final class FakeDockerApiClient implements DockerApiClient
 {
-    /** @var list<array{method: string, service: string, command: array<string, mixed>|null}> */
+    /** @var list<array{method: string, service: string, command: array<string, mixed>|null, timeout?: float|null}> */
     private array $calls = [];
+
+    /** @var array<string, array<string, array<string, mixed>|DockerCallResult|Closure|null>> process manager answers by service and task */
+    private array $processManagers = [];
 
     /** @var array<string, DockerCallResult> */
     private array $results = [];
@@ -256,6 +260,57 @@ final class FakeDockerApiClient implements DockerApiClient
         }
 
         return $stats;
+    }
+
+    public function processManager(string $service, ProcessManagerTask $task, ?float $timeout = null): DockerCallResult
+    {
+        $method = 'pm.'.$task->value;
+        $this->calls[] = ['method' => $method, 'service' => $service, 'command' => ['cmd' => 'pm', 'task' => $task->value], 'timeout' => $timeout];
+
+        if (($failure = $this->failure($method)) !== null) {
+            return $this->actionFailure($failure);
+        }
+
+        $answer = $this->processManagers[$service][$task->value] ?? null;
+        $answer = $answer instanceof Closure ? $answer() : $answer;
+
+        return match (true) {
+            $answer instanceof DockerCallResult => $answer,
+            is_array($answer) => DockerCallResult::success(null, $answer),
+            default => DockerCallResult::failed('container not found'),
+        };
+    }
+
+    /**
+     * Feature 015: what the process manager in the container of a service answers to a task
+     * (`status`, `reload`, `run`): its decoded answer, a result, or a callback giving either. A
+     * service without an answer has no running container.
+     *
+     * @param  array<string, mixed>|DockerCallResult|Closure|null  $answer
+     */
+    public function withProcessManager(string $service, string $task, array|DockerCallResult|Closure|null $answer): self
+    {
+        $this->processManagers[$service][$task] = $answer;
+
+        return $this;
+    }
+
+    /**
+     * The process manager calls made, in order: `{service, task, timeout}`.
+     *
+     * @return list<array{service: string, task: string, timeout: float|null}>
+     */
+    public function processManagerCalls(): array
+    {
+        $calls = [];
+
+        foreach ($this->calls as $call) {
+            if (str_starts_with($call['method'], 'pm.')) {
+                $calls[] = ['service' => $call['service'], 'task' => (string) ($call['command']['task'] ?? ''), 'timeout' => $call['timeout'] ?? null];
+            }
+        }
+
+        return $calls;
     }
 
     // ---- Feature 011 scripting --------------------------------------------------------------

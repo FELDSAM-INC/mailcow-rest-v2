@@ -6,6 +6,7 @@ use App\Clients\DockerApi\ContainerSnapshot;
 use App\Clients\DockerApi\DockerApiClient;
 use App\Clients\DockerApi\DockerApiUnreachable;
 use App\Clients\DockerApi\DockerCallResult;
+use App\Clients\DockerApi\ProcessManagerTask;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Log;
 
@@ -113,5 +114,12 @@ final class NullDockerApiClient implements DockerApiClient
         }
 
         return $content;
+    }
+
+    public function processManager(string $service, ProcessManagerTask $task, ?float $timeout = null): DockerCallResult
+    {
+        Log::info("Development: process manager task {$task->value} in {$service} skipped.");
+
+        return DockerCallResult::failed('The development stack runs no process manager.');
     }
 }

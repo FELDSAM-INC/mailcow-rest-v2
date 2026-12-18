@@ -8,6 +8,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use LogicException;
 use Redis;
 use Throwable;
 
@@ -31,10 +32,16 @@ use Throwable;
  * container is found. The container list, resource samples and host figures are reads that throw
  * DockerApiUnreachable or DockerApiTimeout; resource samples and host figures wait 5 seconds at
  * most. Container environments are dropped while the list is parsed (ContainerSnapshot).
+ *
+ * Feature 015: mailcow's process manager (exec `cmd: pm`) is asked through processManager() with
+ * one of three fixed tasks; the exec methods that take a command from their caller refuse it.
  */
 class HttpDockerApiClient implements DockerApiClient
 {
     /** The names of stock dockerapi on mailcow's network (lower case, without a trailing slash). */
+    /** dockerapi's exec command of mailcow's process manager. */
+    private const PROCESS_MANAGER = 'pm';
+
     private const STOCK_ENDPOINTS = ['https://dockerapi', 'https://dockerapi:443', 'https://dockerapi-mailcow', 'https://dockerapi-mailcow:443'];
 
     public function __construct(
@@ -49,11 +56,15 @@ class HttpDockerApiClient implements DockerApiClient
 
     public function exec(string $service, array $command): DockerCallResult
     {
+        self::refuseProcessManager($command);
+
         return $this->post($service, 'exec', $command, false);
     }
 
     public function query(string $service, array $command): DockerCallResult
     {
+        self::refuseProcessManager($command);
+
         return $this->post($service, 'exec', $command, true);
     }
 
@@ -68,6 +79,8 @@ class HttpDockerApiClient implements DockerApiClient
 
     public function execText(string $service, array $command): DockerCallResult
     {
+        self::refuseProcessManager($command);
+
         try {
             $id = $this->containerId($service);
 
@@ -132,6 +145,8 @@ class HttpDockerApiClient implements DockerApiClient
 
     public function broadcast(string $service, array $command): void
     {
+        self::refuseProcessManager($command);
+
         $message = (string) json_encode([
             'api_call' => 'container_post',
             'container_name' => $service,
@@ -140,6 +155,53 @@ class HttpDockerApiClient implements DockerApiClient
         ]);
 
         $this->store->run(fn (Redis $redis): mixed => $redis->publish('MC_CHANNEL', $message));
+    }
+
+    public function processManager(string $service, ProcessManagerTask $task, ?float $timeout = null): DockerCallResult
+    {
+        try {
+            $id = $this->containerId($service, false, $timeout);
+
+            if ($id === null) {
+                return DockerCallResult::failed("No running container of {$service} in compose project ".$this->project().'.');
+            }
+
+            // Both members are constants: the command of the process manager and one of its three tasks.
+            $answer = $this->request($timeout)->post($this->url("/containers/{$id}/exec"), ['cmd' => self::PROCESS_MANAGER, 'task' => $task->value])->json();
+        } catch (ConnectionException $e) {
+            return $this->isTimeout($e)
+                ? DockerCallResult::unknown('The container service did not answer in time.')
+                : DockerCallResult::unreachable('The container service is unreachable: '.$e->getMessage());
+        } catch (Throwable $e) {
+            return DockerCallResult::failed($e->getMessage());
+        }
+
+        if (! is_array($answer) || ! is_bool($answer['ok'] ?? null)) {
+            // Never the body: an answer of another form is not the process manager's.
+            return DockerCallResult::failed('The container service did not answer for the process manager; mailcow 2026-12 is needed.');
+        }
+
+        if ($answer['ok'] === false) {
+            return DockerCallResult::failed(is_string($answer['error'] ?? null) ? mb_substr($answer['error'], 0, 500) : 'The process manager reported a failure.');
+        }
+
+        return DockerCallResult::success(null, $answer);
+    }
+
+    /**
+     * The process manager is reached through processManager() only, which sends one of three
+     * fixed tasks. A caller-built command for it, above all `call` with a command and arguments,
+     * is a programming error and is never sent.
+     *
+     * @param  array<string, mixed>  $command
+     */
+    private static function refuseProcessManager(array $command): void
+    {
+        $cmd = $command['cmd'] ?? null;
+
+        if (is_scalar($cmd) && strtolower(trim((string) $cmd)) === self::PROCESS_MANAGER) {
+            throw new LogicException('The process manager is asked through processManager() only.');
+        }
     }
 
     /**

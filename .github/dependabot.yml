@@ -24,6 +24,11 @@ updates:
       # Review major test-toolchain migrations separately from compatible updates.
       - dependency-name: phpunit/phpunit
         update-types: ['version-update:semver-major']
+      # The quarantine parser extends this library's Parser and follows its internals. A major
+      # version is a migration: version 11 changes the signatures that the subclass overrides,
+      # and the class no longer loads.
+      - dependency-name: php-mime-mail-parser/php-mime-mail-parser
+        update-types: ['version-update:semver-major']
   - package-ecosystem: docker
     directory: /docker/php
     schedule:

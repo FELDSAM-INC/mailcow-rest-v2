@@ -600,18 +600,13 @@
                 "runServiceJobs",
                 "listAcmeCertificateAuthorities"
             ],
-            "problemTypes": [],
+            "problemTypes": [
+                "service-container-unreachable"
+            ],
             "schemaVersions": [
                 "16122026_1435"
             ]
         }
     },
-    "pendingOperations": [
-        "listSettingsServices",
-        "getServiceSettings",
-        "updateServiceSettings",
-        "getServiceStatus",
-        "runServiceJobs",
-        "listAcmeCertificateAuthorities"
-    ]
+    "pendingOperations": []
 }

@@ -1,0 +1,7 @@
+Files of mailcow-dockerized, copied unmodified from tag 2026-12a
+by scripts/legacy/copy-service-settings-fixtures.sh 2026-12a. Do not edit: regenerate instead.
+mailcow-dockerized is distributed under the GNU General Public License, version 3.
+
+SHA-256 of each file:
+834c5b9cc0f0cfaee7a3db1902b215c57f665ad18445831eaba17265e6b2241b  mailcow-pm.json  (data/Dockerfiles/acme/mailcow-pm.json)
+da2300e69ce266cbbcbed1302782fe489f087835ebf9f752562894cd05ea9423  dns-apis.json  (data/conf/acme/dns-apis.json)

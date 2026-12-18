@@ -9,7 +9,9 @@ get:
     settings, and each job with its state, its last run and its next run. For `acme` the status
     also carries the certificates, the TLSA data, the CA certificates in use and the names of the
     DNS access data (`acme`). The service is asked on every request through mailcow's container
-    service; nothing is cached. When it does not answer, the status says so (`reachable: false`)
+    service, for 30 seconds at most; nothing is cached. What it reports in another form than
+    documented is left out, and `statusError` says when its own status is missing. When it does
+    not answer, the status says so (`reachable: false`)
     and carries no further data: the container is not running, or the installation's container
     service does not offer the process manager yet.
 

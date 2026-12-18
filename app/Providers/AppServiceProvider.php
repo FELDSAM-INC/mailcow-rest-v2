@@ -85,6 +85,7 @@ use App\Services\Oauth2\Oauth2ClientService;
 use App\Services\Quarantine\SpamFilterAuditTargets;
 use App\Services\Routing\RoutingAuditTargets;
 use App\Services\SelfService\SelfServiceAuditTargets;
+use App\Services\ServiceSettings\ServiceSettingsAuditTargets;
 use App\Services\Settings\SettingsAuditTargetResolver;
 use App\Services\SyncJobs\SyncJobAuditTargets;
 use App\Services\Webmail\WebmailHandOffService;
@@ -196,6 +197,8 @@ class AppServiceProvider extends ServiceProvider
         SpamFilterAuditTargets::register($this->app->make(RefusalAuditor::class));
         // Feature 013: system settings.
         SettingsAuditTargetResolver::register($this->app->make(RefusalAuditor::class));
+        // Feature 015: service settings of mailcow 2026-12.
+        ServiceSettingsAuditTargets::register($this->app->make(RefusalAuditor::class));
 
         // Feature 011: administrators only (research R26).
         Gate::define('operate-monitoring', [MonitoringPolicy::class, 'operate']);

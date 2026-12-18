@@ -18,7 +18,10 @@ allOf:
       choices:
         type: array
         description: |
-          The values a change may set, in the order the service lists them. Empty when nothing
-          lists them; the setting can then only be reset.
+          The values a change may set, in the order to offer them. The order is meaningful and
+          is the one of the classic page: as the service lists them, or, for values that come from
+          a published list with names (for `acme`, the DNS APIs), by name with the entry the
+          classic page puts first on top. Clients keep the order and need to know no value by
+          name. Empty when nothing lists the values; the setting can then only be reset.
         items:
           $ref: './ServiceSettingChoiceOption.yaml'

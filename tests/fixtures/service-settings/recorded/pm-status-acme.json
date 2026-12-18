@@ -1,0 +1,116 @@
+{
+  "ok": true,
+  "service": "acme",
+  "started": 1797590000,
+  "ready": true,
+  "settings": {
+    "ADDITIONAL_SAN": {
+      "value": "",
+      "source": "env"
+    },
+    "AUTODISCOVER_SAN": {
+      "value": "y",
+      "source": "env"
+    },
+    "ONLY_MAILCOW_HOSTNAME": {
+      "value": "n",
+      "source": "env"
+    },
+    "ENABLE_SSL_SNI": {
+      "value": "n",
+      "source": "env"
+    },
+    "ACME_KEY_TYPE": {
+      "value": "rsa",
+      "source": "env"
+    },
+    "SKIP_IP_CHECK": {
+      "value": "n",
+      "source": "env"
+    },
+    "SKIP_HTTP_VERIFICATION": {
+      "value": "n",
+      "source": "env"
+    },
+    "LE_STAGING": {
+      "value": "n",
+      "source": "env"
+    },
+    "DIRECTORY_URL": {
+      "value": "",
+      "source": "env"
+    },
+    "ACME_DNS_CHALLENGE": {
+      "value": "n",
+      "source": "env"
+    },
+    "ACME_DNS_PROVIDER": {
+      "value": "dns_xxx",
+      "source": "env"
+    },
+    "ACME_ACCOUNT_EMAIL": {
+      "value": "admin@example.org",
+      "source": "env"
+    },
+    "ACME_EAB_KID": {
+      "value": "",
+      "source": "env"
+    },
+    "ACME_EAB_HMAC_KEY": {
+      "value": null,
+      "set": false,
+      "source": "env"
+    }
+  },
+  "settings_loaded": 1797590000,
+  "settings_error": null,
+  "jobs": {
+    "acme": {
+      "state": "waiting",
+      "runs": 1,
+      "last_start": 1797590000,
+      "last_end": 1797590003,
+      "last_exit": 0,
+      "next_run": 1797676403
+    }
+  },
+  "commands": [],
+  "published": 1797600802,
+  "service_status": {
+    "certificates": [
+      {
+        "name": "mail.example.org",
+        "domains": [
+          "mail.example.org"
+        ],
+        "server": true,
+        "certificates": [
+          {
+            "type": "RSA",
+            "not_after": 1800630965,
+            "issuer": "C=US, O=Let's Encrypt, CN=YR2",
+            "renew_at": 1798038966,
+            "acme_server": "https://acme-v02.api.letsencrypt.org/directory"
+          }
+        ]
+      }
+    ],
+    "mailcow_hostname": "mail.example.org",
+    "skip_lets_encrypt": "n",
+    "acme_server": "https://acme-v02.api.letsencrypt.org/directory",
+    "key_type": "rsa",
+    "tlsa": {
+      "host": "mail.example.org",
+      "records": [],
+      "keys": {
+        "rsa": "3 1 1 c1d2c1d2c1d2c1d2c1d2c1d2c1d2c1d2c1d2c1d2c1d2c1d2c1d2c1d2c1d2c1d2",
+        "ecdsa": "3 1 1 a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2"
+      }
+    },
+    "ca_certificates": [],
+    "dns_credentials": {
+      "file": [],
+      "ui": []
+    }
+  }
+}

@@ -54,4 +54,27 @@ class RedactSecretsTest extends TestCase
 
         $this->assertSame(['provider' => ['type' => 'keycloak'], 'kept' => 'yes'], $context);
     }
+
+    /**
+     * Feature 015: the values of a service's settings travel under the names of the settings in a
+     * member `values`; neither that member nor a secret named like its setting survives in a log.
+     */
+    public function test_the_values_of_service_settings_are_dropped_at_any_depth(): void
+    {
+        $record = new LogRecord(new DateTimeImmutable, 'test', Level::Info, 'probe', [
+            'values' => ['ACME_EAB_HMAC_KEY' => 'hmac-secret', 'ADDITIONAL_SAN' => ['smtp.example.org']],
+            'ACME_EAB_HMAC_KEY' => 'hmac-secret',
+            'ACME_DNS_CREDENTIALS' => 'CF_Token=credential-secret',
+            'request' => ['values' => ['ACME_DNS_CREDENTIALS' => [['name' => 'CF_Token', 'value' => 'credential-secret']]], 'service' => 'acme'],
+            'changed' => ['ACME_EAB_HMAC_KEY'],
+            'valuesCount' => 2,
+        ]);
+
+        $safe = (new RedactSecrets)($record);
+
+        $this->assertSame(['request' => ['service' => 'acme'], 'changed' => ['ACME_EAB_HMAC_KEY'], 'valuesCount' => 2], $safe->context);
+        $encoded = (new JsonFormatter)->format($safe);
+        $this->assertStringNotContainsString('hmac-secret', $encoded);
+        $this->assertStringNotContainsString('credential-secret', $encoded);
+    }
 }

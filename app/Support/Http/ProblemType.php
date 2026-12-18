@@ -122,6 +122,10 @@ enum ProblemType: string
     case MassMailAlreadyRunning = 'mass-mail-already-running';
     case MassMailRecipientCountChanged = 'mass-mail-recipient-count-changed';
 
+    // Feature 015 (service settings of mailcow 2026-12; temporary-failure and outcome-unknown are
+    // earlier features' types).
+    case ServiceContainerUnreachable = 'service-container-unreachable';
+
     public function uri(): string
     {
         return '/api/v2/problems/'.$this->value;
@@ -165,6 +169,7 @@ enum ProblemType: string
             self::DemoMode, self::FeatureDisabled => 403,
             self::RegexMapUnavailable, self::GlobalSieveFilterUnavailable, self::MassMailAlreadyRunning,
             self::MassMailRecipientCountChanged => 409,
+            self::ServiceContainerUnreachable => 409,
         };
     }
 
@@ -261,6 +266,7 @@ enum ProblemType: string
             self::GlobalSieveFilterUnavailable => 'Global Sieve filter unavailable',
             self::MassMailAlreadyRunning => 'Mass mail already running',
             self::MassMailRecipientCountChanged => 'Mass mail recipient count changed',
+            self::ServiceContainerUnreachable => 'Service container unreachable',
         };
     }
 
@@ -357,6 +363,7 @@ enum ProblemType: string
             self::GlobalSieveFilterUnavailable => 'The filter file does not exist on this server. Nothing was written and Dovecot was not restarted.',
             self::MassMailAlreadyRunning => 'Another mass mail job is running. Nothing was sent.',
             self::MassMailRecipientCountChanged => 'The selection now yields another number of recipients than the confirmed count. Nothing was sent.',
+            self::ServiceContainerUnreachable => 'The process manager of the service did not answer. Nothing was started.',
         };
     }
 

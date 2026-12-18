@@ -6,12 +6,16 @@ description: |
   together or not at all; every bad entry is named in `errors` under `values.<NAME>`.
 
   A name the service does not publish, or whose type this API does not know, is refused
-  (`unknownField`). A value of the wrong JSON type is refused (`invalidType`, `expected`). The
-  rules per type are mailcow's own (`Types.php`); surrounding whitespace of a string is ignored:
+  (`unknownField`). Names of another form than a setting's (upper-case letters, digits and `_`,
+  at most 64 characters) are refused together on `values` (`invalidFormat`,
+  `format: settingName`) and are not repeated in the answer. A value of the wrong JSON type is
+  refused (`invalidType`, `expected`). The rules per type are mailcow's own (`Types.php`);
+  surrounding whitespace of a string is ignored:
 
   - `bool`: a boolean. Stored as `y` or `n`.
-  - `hosts`: a list of names, each a host name, a wildcard name (`*.example.org`) or `name.*`, at
-    most 253 characters (`invalidFormat`, `format: serviceHostName`, on the entry). Names are
+  - `hosts`: a list of names, one name per entry, each a host name, a wildcard name
+    (`*.example.org`) or `name.*`, at most 253 characters (`invalidFormat`,
+    `format: serviceHostName`, on the entry; an entry that is not a string is `invalidType`). Names are
     stored in lower case, joined with commas, together at most 2,048 characters (`tooLong`). An
     empty list stores an empty value.
   - `url`: an absolute `https` URL without whitespace, quotes, backslashes, `.` and `..` path
@@ -29,7 +33,10 @@ description: |
     else, at most 65,535 characters, or an empty string (`invalidFormat`,
     `format: pemCertificates`).
   - `credentials`: a list of at most 50 named values (`tooMany`), which replaces every stored
-    name; an empty list stores "not set". A name is `[A-Za-z_][A-Za-z0-9_]{0,63}` (`invalidFormat`,
+    name; an empty list stores "not set". Each entry is an object with `name` and `value`
+    (`invalidType` on an entry of another kind, `required` on a missing member, `unknownField` on
+    an entry with another member, which is not named). Every entry is checked on its own, so a
+    value never starts a second name. A name is `[A-Za-z_][A-Za-z0-9_]{0,63}` (`invalidFormat`,
     `format: credentialName`) and appears once (`duplicate`). A value has at most 1,024 characters
     and no whitespace, control character, single quote or backslash (`invalidFormat`,
     `format: credentialValue`). When the setting has `fieldSets`, a name must be a field of the
@@ -37,8 +44,10 @@ description: |
     takes an empty value or an `https` URL (`invalidFormat`, `format: httpsUrl`) and a `text`
     field letters, digits and `. _ ~ : + = @ , -` (`invalidFormat`, `format: credentialText`).
     The selecting value is the one in this request, else the stored one, else the one the running
-    service reports; while none is known the names are not limited, as in legacy. Access data
-    cannot be sent in a request that resets the selecting setting (`conflictsWith`, `field`).
+    service reports; while none is known the names are not limited, as in legacy. A selecting
+    value whose entry lists no fields takes no access data (`notInList` with an empty `allowed`).
+    Access data cannot be sent in a request that resets the selecting setting (`conflictsWith`,
+    `field`).
 
   Other strings longer than 2,048 characters are refused with `tooLong`, and control characters
   with `invalidFormat` (`format: singleLine`). No violation ever carries a sent value.

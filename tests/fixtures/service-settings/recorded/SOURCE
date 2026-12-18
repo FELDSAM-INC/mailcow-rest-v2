@@ -1,0 +1,11 @@
+pm-status-acme.json is the answer of `mailcow-pm status` in the acme container of a mailcow
+2026-12a installation (acme 2.00, read on 18 December 2026), anonymised:
+
+- the host name and the names of the certificate are mail.example.org,
+- the account address is admin@example.org,
+- the two key digests of the TLSA data are replaced,
+- every time is shifted by one offset, so the intervals are the recorded ones.
+
+Nothing else was changed: members, order, types and all other values are as recorded. The
+original is not part of the repository. Do not edit the file by hand; a test that needs more
+than the recorded answer holds adds entries in the test.

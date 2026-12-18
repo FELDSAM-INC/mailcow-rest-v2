@@ -9,9 +9,9 @@ get:
     type, its value, where the value comes from (`source`) and whether the running service uses it
     (`applied`). The description of the settings comes from mailcow's shared store, the values set
     through an interface from the table `service_settings`, and everything else from the service
-    itself, which is asked once per request through mailcow's container service. When the service
-    does not answer, the settings are still returned (`reachable: false`): values set through an
-    interface are known, the others are `null`.
+    itself, which is asked once per request through mailcow's container service, for 30 seconds
+    at most. When the service does not answer, the settings are still returned
+    (`reachable: false`): values set through an interface are known, the others are `null`.
 
     Values of the types `secret` and `credentials` are never returned: the representation says
     whether one is set, and for `credentials` which names are stored. A setting of a type this API
@@ -56,9 +56,13 @@ patch:
     service reports. Sent credentials replace all stored ones.
 
     After storing, the service is asked to read its settings again; it then runs its jobs when a
-    value changed. `meta.reloaded` is `false` when it did not answer: the values are stored and
-    apply when the service starts or reloads next (legacy warns the same way). The response is the
-    representation read afterwards.
+    value changed. `meta.reloaded` is `false` when it did not answer within 30 seconds: the values
+    are stored and apply when the service starts or reloads next (legacy warns the same way). The
+    response is the representation read afterwards. A request that changes no stored value still
+    asks for the reload and writes no audit record.
+
+    The body takes the member `values` only. Another member is refused (`unknownField`); its name
+    is repeated in the answer only when it has the form of a member name.
 
     `If-Match` is optional; interactive clients should send the version tag they read, because the
     legacy interface edits the same values. Needs an administrator session or a read-write key

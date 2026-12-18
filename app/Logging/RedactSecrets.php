@@ -13,11 +13,14 @@ use Throwable;
  * (feature 012) state, verifier or bind: single sign-on states, PKCE verifiers, LDAP bind passwords;
  * (feature 010) privateKey and private_key: imported or exported DKIM private keys; and feature
  * 005's Pushover user key (`userKey`); `currentPassword`, `newPassword`, `generatedPassword`,
- * `secretKey` and `qrCode` already match (FR-076).
+ * `secretKey` and `qrCode` already match (FR-076). Feature 015: the values of a service's settings
+ * travel in the member `values` under the names of the settings (`ACME_EAB_HMAC_KEY`,
+ * `ACME_DNS_CREDENTIALS`), so `values` as a whole and every name with `hmac` are dropped; the code
+ * of that feature logs no value at all.
  */
 class RedactSecrets implements ProcessorInterface
 {
-    private const PATTERN = '/pass|secret|token|code|otp|credential|assertion|authorization|cookie|x-api-key|state|verifier|bind|private_?key|userkey/i';
+    private const PATTERN = '/pass|secret|token|code|otp|credential|assertion|authorization|cookie|x-api-key|state|verifier|bind|private_?key|userkey|hmac|^values$/i';
 
     public function __invoke(LogRecord $record): LogRecord
     {

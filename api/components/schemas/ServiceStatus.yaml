@@ -65,8 +65,9 @@ properties:
       $ref: './ServiceJob.yaml'
   statusError:
     description: |
-      Why the service's own status is missing although the process manager answered, for example
-      because its status command timed out. `null` otherwise. English, from the service.
+      Why the service's own status is missing although the process manager answered: the
+      service's message, for example `timeout` when its status command took too long, or this
+      API's remark that the status has a form it does not know. `null` otherwise. English.
     oneOf:
       - type: string
       - type: 'null'

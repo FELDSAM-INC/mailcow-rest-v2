@@ -1,0 +1,6 @@
+Files of mailcow-dockerized, copied unmodified from tag 2026-12a
+by scripts/legacy/copy-service-settings-fixtures.sh 2026-12a. Do not edit: regenerate instead.
+mailcow-dockerized is distributed under the GNU General Public License, version 3.
+
+SHA-256 of each file:
+9ea26a14a8e2afbc0d8ea999507c3a55e4dfdcb33759dbcabb195b6946d0862e  letsencrypt.json  (data/web/inc/lib/mailcow/ServiceSettings/AcmeProviders/letsencrypt.json)

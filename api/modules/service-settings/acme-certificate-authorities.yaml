@@ -9,7 +9,8 @@ get:
     leave out is left out. The interface turns the chosen authority into the setting
     `DIRECTORY_URL`; an ACME service of one's own needs no entry. `q` searches the identifier and
     the name. When mailcow's `data/web/inc` is not mounted into this API, the list holds the
-    authority mailcow ships (Let's Encrypt).
+    authority mailcow ships (Let's Encrypt). At most 100 files of at most 16 KiB each are read;
+    a mounted directory without a valid file gives an empty list.
 
     Administrators only, by session or by an administrator's key, read-only keys included. Needs
     mailcow 2026-12 (`409` otherwise).

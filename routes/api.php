@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V2\AccountBulkActionController;
 use App\Http\Controllers\Api\V2\AccountCapabilitiesController;
+use App\Http\Controllers\Api\V2\AcmeCertificateAuthorityController;
 use App\Http\Controllers\Api\V2\AdminController;
 use App\Http\Controllers\Api\V2\AdminSecondFactorSuspensionController;
 use App\Http\Controllers\Api\V2\AliasBulkActionController;
@@ -166,8 +167,12 @@ use App\Http\Controllers\Api\V2\SecondFactorChallengeController;
 use App\Http\Controllers\Api\V2\SecondFactorController;
 use App\Http\Controllers\Api\V2\SelfServiceCapabilitiesController;
 use App\Http\Controllers\Api\V2\SenderPermissionCandidateController;
+use App\Http\Controllers\Api\V2\ServiceJobRunController;
+use App\Http\Controllers\Api\V2\ServiceSettingsController;
+use App\Http\Controllers\Api\V2\ServiceStatusController;
 use App\Http\Controllers\Api\V2\SessionController;
 use App\Http\Controllers\Api\V2\SettingsCapabilitiesController;
+use App\Http\Controllers\Api\V2\SettingsServiceController;
 use App\Http\Controllers\Api\V2\SieveFilterController;
 use App\Http\Controllers\Api\V2\SingleSignOnCompletionController;
 use App\Http\Controllers\Api\V2\SingleSignOnController;
@@ -194,6 +199,7 @@ use App\Http\Middleware\AuthorizeMonitoring;
 use App\Rules\MailQueueId;
 use App\Services\Logs\LogType;
 use App\Services\Monitoring\ContainerRegistry;
+use App\Services\ServiceSettings\ServiceDescription;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -1438,6 +1444,16 @@ Route::prefix('api/v2')->middleware('api.v2')->group(function (): void {
         Route::get('/presets/{presetKind}', [PresetController::class, 'index'])
             ->where('presetKind', 'rspamd|sieve')
             ->name('presets.index');
+        // Feature 015: service settings (mailcow 2026-12). The service is a published name; the
+        // literal `status` and `job-runs` segments never collide with it.
+        Route::get('/settings/services', [SettingsServiceController::class, 'index'])->name('settings-services.index');
+        Route::get('/settings/services/{service}', [ServiceSettingsController::class, 'show'])
+            ->where('service', ServiceDescription::ROUTE_PATTERN)
+            ->name('service-settings.show');
+        Route::get('/settings/services/{service}/status', [ServiceStatusController::class, 'show'])
+            ->where('service', ServiceDescription::ROUTE_PATTERN)
+            ->name('service-status.show');
+        Route::get('/acme-certificate-authorities', [AcmeCertificateAuthorityController::class, 'index'])->name('acme-certificate-authorities.index');
     });
 
     Route::middleware(['restv2.auth:authenticated', 'restv2.csrf', 'restv2.pending'])->group(function (): void {
@@ -1497,6 +1513,15 @@ Route::prefix('api/v2')->middleware('api.v2')->group(function (): void {
         Route::patch('/settings/legacy-api-cors', [LegacyApiCorsController::class, 'update'])
             ->defaults('restv2.audit', ['event' => 'legacyApiCorsUpdate', 'target' => 'legacyApiCors'])
             ->name('settings-legacy-api-cors.update');
+        // Feature 015: a change of a service's settings and a run of its jobs.
+        Route::patch('/settings/services/{service}', [ServiceSettingsController::class, 'update'])
+            ->where('service', ServiceDescription::ROUTE_PATTERN)
+            ->defaults('restv2.audit', ['event' => 'serviceSettingsUpdate', 'target' => 'service'])
+            ->name('service-settings.update');
+        Route::post('/settings/services/{service}/job-runs', [ServiceJobRunController::class, 'store'])
+            ->where('service', ServiceDescription::ROUTE_PATTERN)
+            ->defaults('restv2.audit', ['event' => 'serviceJobRun', 'target' => 'service'])
+            ->name('service-job-runs.store');
         Route::patch('/settings/ip-check', [IpCheckSettingController::class, 'update'])
             ->defaults('restv2.audit', ['event' => 'ipCheckUpdate', 'target' => 'ipCheck'])
             ->name('settings-ip-check.update');

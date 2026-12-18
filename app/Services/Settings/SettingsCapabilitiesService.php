@@ -3,6 +3,7 @@
 namespace App\Services\Settings;
 
 use App\Services\Config\MailcowConfig;
+use App\Services\ServiceSettings\ServiceSettingsAvailability;
 use App\Support\Color\WcagContrast;
 use App\Support\Images\ImageInspector;
 
@@ -14,7 +15,10 @@ use App\Support\Images\ImageInspector;
  */
 class SettingsCapabilitiesService
 {
-    public function __construct(private readonly MailcowConfig $config) {}
+    public function __construct(
+        private readonly MailcowConfig $config,
+        private readonly ServiceSettingsAvailability $serviceSettings,
+    ) {}
 
     /**
      * Contract `SettingsCapabilities`.
@@ -30,6 +34,8 @@ class SettingsCapabilitiesService
             'hostname' => $hostname,
             'demoMode' => config('restv2.demo_mode') === true,
             'licenseVerificationEnabled' => config('restv2.license.enabled') === true,
+            // Feature 015: mailcow 2026-12 brings the table the service settings live in.
+            'serviceSettings' => $this->serviceSettings->available(),
             'rspamdWebInterfaceUrl' => (string) config('restv2.rspamd_ui_url'),
             'logos' => [
                 'maxBytes' => $logos['max_size'],

@@ -8,8 +8,14 @@ namespace App\Support\Hashing;
  * matched case-insensitively, and every scheme legacy and Dovecot accept is supported. It never
  * rehashes: signing in never changes a stored hash (FR-004).
  *
- * Differences from legacy, only where legacy would throw: malformed PBKDF2 and PLAIN-TRUNC values
- * fail instead of raising a PHP error.
+ * Differences from legacy:
+ * - Where legacy would throw: malformed PBKDF2 and PLAIN-TRUNC values fail instead of raising a
+ *   PHP error.
+ * - The plain forms (CLEAR, CLEARTEXT, PLAIN, PLAIN-TRUNC) and PLAIN-MD5 are compared byte for
+ *   byte. Legacy, also in mailcow 2026-12a, compares them with `==`, and PHP compares two strings
+ *   that both look like numbers as numbers: a stored `0123` accepts `123`, a stored `1e3` accepts
+ *   `1000`, and a stored MD5 of the form `0e<digits>` accepts every password whose MD5 has that
+ *   form. Dovecot, which decides the same sign-in for mail clients, compares exactly too.
  */
 class LegacyPasswordVerifier
 {
@@ -32,13 +38,12 @@ class LegacyPasswordVerifier
         return match ($scheme) {
             'ARGON2I', 'ARGON2ID', 'BLF-CRYPT', 'CRYPT', 'DES-CRYPT', 'MD5-CRYPT', 'MD5', 'SHA256-CRYPT',
             'SHA512-CRYPT' => password_verify($password, $hash),
-            // Loose comparison, as legacy does.
-            'CLEAR', 'CLEARTEXT', 'PLAIN' => $password == $hash,
+            'CLEAR', 'CLEARTEXT', 'PLAIN' => hash_equals($hash, $password),
             'LDAP-MD5' => hash_equals(hash('md5', $password, true), (string) base64_decode($hash)),
             'PBKDF2' => $this->pbkdf2Sha1($hash, $password),
             'PBKDF2-SHA512' => $this->pbkdf2Sha512($hash, $password),
             'PLAIN-MD4' => hash_equals(hash('md4', $password), $hash),
-            'PLAIN-MD5' => md5($password) == $hash,
+            'PLAIN-MD5' => hash_equals($hash, md5($password)),
             'PLAIN-TRUNC' => $this->plainTruncated($hash, $password),
             'SHA', 'SHA1', 'SHA256', 'SHA512' => hash_equals(
                 hash($scheme === 'SHA' ? 'sha1' : strtolower($scheme), $password, true),
@@ -109,7 +114,7 @@ class LegacyPasswordVerifier
         $components = explode('-', $hash);
 
         if (count($components) <= 1) {
-            return $password == $hash;
+            return hash_equals($hash, $password);
         }
 
         // Legacy passes the length to substr(), which accepts a leading-numeric string and throws
@@ -118,6 +123,6 @@ class LegacyPasswordVerifier
             return false;
         }
 
-        return substr($password, 0, (int) $length[1]) == $components[1];
+        return hash_equals($components[1], substr($password, 0, (int) $length[1]));
     }
 }

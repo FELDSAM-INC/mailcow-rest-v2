@@ -304,6 +304,21 @@ name as a regular expression. A local part may contain `| * + ? ^ $ { }`, so a m
 domains, as addresses of its own in SOGo. The statement now uses `FIND_IN_SET`, as upstream does.
 The other `REGEXP` conditions of the API quote the address first.
 
+## Plain and plain MD5 password forms
+
+mailcow accepts stored passwords in Dovecot's legacy forms as well, among them the plain forms
+(`{PLAIN}`, `{CLEAR}`, `{CLEARTEXT}`, `{PLAIN-TRUNC}`) and `{PLAIN-MD5}`. Its `verify_hash()`
+compares those with `==`, also in mailcow 2026-12a, and the API's port did the same up to version
+1.1.1. PHP compares two strings that both look like numbers as numbers, so a stored `0123` accepted
+`123`, a stored `1e3` accepted `1000`, and a stored MD5 of the form `0e<digits>` accepted every
+password whose MD5 has that form. The sign-in and the confirmation of the current password use
+this check. The port now compares the bytes (`hash_equals`), as Dovecot does for the same account.
+
+Only accounts whose stored value has one of these forms were affected: an imported or
+hand-written value, never a password set through mailcow or this API, which store salted or
+bcrypt hashes. A second factor, where active, still stood in the way. The classic interface keeps
+the loose comparison; replace such stored values with a hash.
+
 ## Address echo request of the DNS check
 
 The DNS check learns the server's public addresses from mailcow's echo service, over plain HTTP as

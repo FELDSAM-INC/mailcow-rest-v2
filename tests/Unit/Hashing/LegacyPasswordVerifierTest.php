@@ -96,6 +96,41 @@ class LegacyPasswordVerifierTest extends TestCase
         $this->assertSame((bool) legacy_verify_hash($hash, self::PASSWORD), $verifier->verify($hash, self::PASSWORD));
     }
 
+    /**
+     * Legacy compares the plain and the plain MD5 forms with `==`, which treats two strings that
+     * both look like numbers as numbers: `0123` equals `123`, `1e3` equals `1000`, and every MD5
+     * value of the form `0e<digits>` equals every other. A stored value of such a form then
+     * accepts a password it is not. The port compares the bytes.
+     *
+     * @return array<string, array{string, string, string}> stored value, its password, another
+     *                                                      password that legacy accepts as well
+     */
+    public static function numberLikeValues(): array
+    {
+        return [
+            'PLAIN with a leading zero' => ['{PLAIN}0123', '0123', '123'],
+            'PLAIN in exponent form' => ['{PLAIN}1e3', '1e3', '1000'],
+            'CLEAR with a decimal point' => ['{CLEAR}10.0', '10.0', '10'],
+            'CLEARTEXT with a sign' => ['{CLEARTEXT}+5', '+5', '5'],
+            'PLAIN-MD5 of the form 0e<digits>' => ['{PLAIN-MD5}0e462097431906509019562988736854', '240610708', 'QNKCDZO'],
+            'PLAIN-TRUNC without a length' => ['{PLAIN-TRUNC}0123', '0123', '123'],
+            'PLAIN-TRUNC with a length' => ['{PLAIN-TRUNC}3-1e1', '1e1 and the rest', '010 and the rest'],
+        ];
+    }
+
+    #[DataProvider('numberLikeValues')]
+    public function test_a_password_that_only_equals_the_stored_one_as_a_number_is_refused(string $hash, string $password, string $other): void
+    {
+        $verifier = new LegacyPasswordVerifier;
+
+        // The case is real: legacy accepts both.
+        $this->assertTrue((bool) legacy_verify_hash($hash, $password));
+        $this->assertTrue((bool) legacy_verify_hash($hash, $other));
+
+        $this->assertTrue($verifier->verify($hash, $password));
+        $this->assertFalse($verifier->verify($hash, $other));
+    }
+
     public function test_a_truncated_plain_form_without_a_numeric_length_fails_instead_of_throwing(): void
     {
         // Legacy throws a TypeError for this value (substr() with a non-numeric length).

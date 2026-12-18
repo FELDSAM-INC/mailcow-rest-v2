@@ -70,9 +70,23 @@ properties:
       lookupFailed: {type: integer, minimum: 0}
       informational: {type: integer, minimum: 0}
       expectedUnknown: {type: integer, minimum: 0}
+  stateSummary:
+    type: object
+    description: |
+      Number of checks per state, as the count summary of mailcow's DNS check shows them since
+      2026-12. The counts add up to the number of checks.
+    required: [ok, missing, different, optional, notVerified]
+    properties:
+      ok: {type: integer, minimum: 0}
+      missing: {type: integer, minimum: 0}
+      different: {type: integer, minimum: 0}
+      optional: {type: integer, minimum: 0}
+      notVerified: {type: integer, minimum: 0}
   checks:
     type: array
-    description: The checks in legacy's order, server-wide checks first.
+    description: |
+      The checks by group, as mailcow lists them since 2026-12: the server-wide checks first, then
+      mail delivery, then client setup, and inside a group in legacy's order.
     items:
       $ref: './DnsCheck.yaml'
   notes:

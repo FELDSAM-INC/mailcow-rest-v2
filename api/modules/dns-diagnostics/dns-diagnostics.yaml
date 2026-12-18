@@ -10,9 +10,21 @@ get:
     records of non-standard ports), compares each with the value expected from the server's
     configuration, and returns one structured check per record plus a zone file. Administrators
     first get the server-wide checks: the host name's IPv4 and IPv6 addresses, their reverse names
-    and the TLSA record for SMTP on port 25. Domain administrators reach the domains assigned to
+    and the TLSA records for SMTP on port 25. Domain administrators reach the domains assigned to
     them and their alias domains, without the server-wide checks. For an alias domain, the MTA-STS
     checks expect its target domain's policy.
+
+    Each check carries its group (server, mail delivery, client setup) and its state (OK, missing,
+    different, optional, not verified), and the result counts the checks per state, as mailcow's
+    own DNS check presents them since 2026-12. The API does so on every mailcow release it
+    supports.
+
+    The TLSA record of the key the server presents is the active one, with the key's type when
+    mailcow's ACME client manages it. It is optional as long as the host publishes no TLSA record;
+    once it publishes any and the active one is not among them, the check is missing and says that
+    DANE fails. Where the ACME client has published the records of its keys (mailcow 2026-12 and
+    later), the record of its other key is listed as an optional standby record for switching the
+    key type.
 
     Lookups use the same recursive resolver as mailcow's mail services. Each lookup gives up after
     5 seconds and the whole run returns within 30 seconds: checks still open then report

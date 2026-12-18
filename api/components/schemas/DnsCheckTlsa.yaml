@@ -1,0 +1,33 @@
+type: object
+description: |
+  Which key a TLSA check belongs to. A host may publish several TLSA records, so each check asks
+  whether its own record is among them.
+required: [role, keyType, daneFails]
+properties:
+  role:
+    type: string
+    enum: [active, standby]
+    description: |
+      - `active`: the record of the key the server presents on SMTP port 25 now. Once the host
+        publishes TLSA records (DANE is in use), this record must be among them.
+      - `standby`: the record of another key of mailcow's ACME client, for switching the key
+        type. Published in addition to the active record, it keeps DANE valid when the key type
+        changes. It is always optional.
+  keyType:
+    description: |
+      Type of the key, as mailcow's ACME client names its keys (`rsa` or `ecdsa` today); clients
+      show a type they do not know as given. `null` on the active record when the presented key is
+      none of the ACME client's keys, or when the ACME client has published none (mailcow before
+      2026-12, or a certificate it does not manage).
+    oneOf:
+      - type: string
+        pattern: '^[a-z0-9]{1,16}$'
+      - type: 'null'
+    examples: [ecdsa]
+  daneFails:
+    type: boolean
+    description: |
+      `true` on the active record when the host publishes TLSA records and this one is not among
+      them: senders that validate DANE then do not deliver to the server. `false` while the
+      presented key or the published records are not known (`expectedUnknown`, `lookupFailed`), and
+      always on a standby record.

@@ -1,0 +1,12 @@
+type: string
+description: |
+  State of a DNS record check as mailcow's DNS check presents it since 2026-12 (OK, Missing,
+  Different, Optional). It follows from `status` and `optional`:
+  - `ok`: the expected record is published (`match`), or records were found for a check without an
+    exact expected value (`informational`).
+  - `missing`: a record that is needed is not published (`missing`, not optional).
+  - `different`: records were found, but none equals the expected value (`mismatch`).
+  - `optional`: a record that need not be published is not published (`missing`, optional).
+  - `notVerified`: the check could not be made (`lookupFailed`, `expectedUnknown`). mailcow's own
+    page has no such state; `status` and `reason` say what happened.
+enum: [ok, missing, different, optional, notVerified]

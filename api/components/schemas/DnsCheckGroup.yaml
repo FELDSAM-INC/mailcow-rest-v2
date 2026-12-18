@@ -1,0 +1,9 @@
+type: string
+description: |
+  Group of a DNS record check, as mailcow's DNS check groups its records since 2026-12.
+  - `server`: the server-wide records (A, AAAA, PTR and TLSA), which only administrators get.
+  - `mailDelivery`: what delivering mail to the name needs: MX, the MTA-STS host, record and TLS
+    reporting, SPF, DMARC and DKIM.
+  - `clientSetup`: what mail clients use to find their settings: autodiscover, autoconfig and the
+    service (SRV) records.
+enum: [server, mailDelivery, clientSetup]

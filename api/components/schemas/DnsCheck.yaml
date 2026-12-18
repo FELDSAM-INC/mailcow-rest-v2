@@ -12,16 +12,20 @@ properties:
     pattern: '^[a-z0-9]+(-[a-z0-9]+)*(:[A-Za-z0-9._-]+)?$'
     description: |
       Stable check identifier, unique within a result. Server-wide checks: `a`, `ptr:ipv4`, `aaaa`,
-      `ptr:ipv6`, `tlsa:25`. Checks of the name: `mx`, `autodiscover`, `srv:autodiscover`,
+      `ptr:ipv6`, `tlsa:25` (the TLSA record of the key the server presents) and
+      `tlsa-standby:25-<key type>` (the TLSA record of another key of mailcow's ACME client, for
+      example `tlsa-standby:25-rsa`). Checks of the name: `mx`, `autodiscover`, `srv:autodiscover`,
       `autoconfig`, `mta-sts`, `mta-sts-record`, `tls-rpt`, `spf`, `dmarc`, `dkim:<selector>`,
       `srv:pop3`, `srv:pop3s`, `srv:imap`, `srv:imaps`, `srv:submission`, `srv:smtps`, `srv:sieve`.
       When the stored DKIM key cannot be read, its check has the identifier `dkim` and the status
       `expectedUnknown`. Later releases may add identifiers.
-    examples: [mx, 'dkim:dkim', 'srv:imaps', 'tlsa:25']
+    examples: [mx, 'dkim:dkim', 'srv:imaps', 'tlsa:25', 'tlsa-standby:25-rsa']
   scope:
     type: string
     enum: [server, domain]
     description: '`server` for the server-wide checks (administrators only), `domain` for the checks of the name.'
+  group:
+    $ref: './DnsCheckGroup.yaml'
   recordName:
     type: string
     description: Fully qualified record name, without a trailing dot.
@@ -31,9 +35,14 @@ properties:
     enum: [A, AAAA, PTR, TLSA, MX, CNAME, SRV, TXT]
   status:
     $ref: './DnsCheckStatus.yaml'
+  state:
+    $ref: './DnsCheckState.yaml'
   optional:
     type: boolean
-    description: '`true` for records whose content is up to the operator (SPF, DMARC, TLS reporting).'
+    description: |
+      `true` when the record need not be published: records whose content is up to the operator
+      (SPF, DMARC, TLS reporting), a standby TLSA record, and the active TLSA record as long as the
+      host publishes no TLSA record at all (DANE is not in use).
   expected:
     description: |
       The exact expected value in comparison form, or `null` for checks that only give guidance
@@ -44,7 +53,9 @@ properties:
     examples: [mail.example.org 993]
   found:
     type: array
-    description: Every value found, in comparison form. Empty when nothing was found.
+    description: |
+      Every value found, in comparison form. Empty when nothing was found. A TLSA check lists every
+      TLSA record the host publishes.
     items:
       type: string
   guidance:
@@ -61,3 +72,8 @@ properties:
     type: array
     items:
       $ref: './DnsCheckMessage.yaml'
+  tlsa:
+    description: For a TLSA check, the key its record belongs to; `null` for every other check.
+    oneOf:
+      - $ref: './DnsCheckTlsa.yaml'
+      - type: 'null'

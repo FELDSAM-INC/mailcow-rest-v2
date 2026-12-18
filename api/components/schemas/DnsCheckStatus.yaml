@@ -12,4 +12,8 @@ description: |
 
   Optional checks report their real status; their `optional` flag tells clients not to treat a
   missing record as an error.
+
+  A TLSA check asks whether its own record is among the TLSA records the host publishes: `match`
+  when it is, `missing` when it is not, also when the host publishes other TLSA records (`found`
+  lists them). TLSA checks never report `mismatch`.
 enum: [match, mismatch, missing, lookupFailed, informational, expectedUnknown]

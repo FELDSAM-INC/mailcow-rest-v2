@@ -80,7 +80,9 @@ class MailcowConfigTest extends TestCase
 
         $this->assertSame(10800, $config->sessionLifetime());
         $this->assertSame('en-gb', $config->defaultLanguage());
-        $this->assertCount(31, $config->availableLanguages());
+        // Upstream's list of 2026-12a: Arabic joined it, in first place (feature 015).
+        $this->assertCount(32, $config->availableLanguages());
+        $this->assertSame(['ar-sa' => 'العربية (Arabic)', 'bg-bg' => 'Български (Bulgarian)'], array_slice($config->availableLanguages(), 0, 2, true));
         $this->assertSame('mailcow UI', $config->otpLabel());
         $this->assertSame(10800, $this->config()->sessionLifetime());
 

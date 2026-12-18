@@ -520,11 +520,13 @@ return [
         'RSPAMD_MAPS' => Env::get('RESTV2_RSPAMD_MAPS'),
     ],
 
-    // Upstream defaults of mailcow-dockerized 2026-09a (data/web/inc/vars.inc.php).
+    // Upstream defaults of mailcow-dockerized 2026-09a (data/web/inc/vars.inc.php); the language
+    // list is 2026-12a's, which added Arabic.
     'vars_defaults' => [
         'SESSION_LIFETIME' => 10800,
         'DEFAULT_LANG' => 'en-gb',
         'AVAILABLE_LANGUAGES' => [
+            'ar-sa' => 'العربية (Arabic)',
             'bg-bg' => 'Български (Bulgarian)',
             'cs-cz' => 'Čeština (Czech)',
             'da-dk' => 'Dansk (Danish)',

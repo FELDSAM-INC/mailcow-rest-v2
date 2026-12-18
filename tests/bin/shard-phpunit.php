@@ -8,10 +8,10 @@ use Tests\Support\SuiteSharding;
  *
  *   PHPUNIT_SHARD=2/4 php tests/bin/shard-phpunit.php
  *
- * Every job works out the same split from the checkout alone: the test files are sorted by size,
- * largest first, and each goes to the part that is lightest so far. Size stands in for run time,
- * which keeps the parts close in duration without a timing file to maintain. Every test file
- * belongs to exactly one part (tests/Unit/Architecture/SuiteShardingTest.php).
+ * Every job works out the same split from the checkout alone: the test files are sorted by the
+ * time they took in a recorded run (tests/shard-weights.json), longest first, and each goes to the
+ * part that is lightest so far, which keeps the parts close in duration. Every test file belongs
+ * to exactly one part (tests/Unit/Architecture/SuiteShardingTest.php).
  */
 
 $root = dirname(__DIR__, 2);

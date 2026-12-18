@@ -49,13 +49,27 @@ class SuiteShardingTest extends TestCase
         $this->assertContains('tests/Unit/Architecture/SuiteShardingTest.php', SuiteSharding::files(self::root()));
     }
 
-    public function test_the_parts_are_close_in_size(): void
+    public function test_the_parts_are_close_in_expected_duration(): void
     {
-        $weights = array_map(
-            fn (array $files): int => array_sum(array_map(fn (string $file): int => (int) filesize(self::root().'/'.$file), $files)),
+        $weights = SuiteSharding::weights(self::root());
+        $totals = array_map(
+            fn (array $files): int => array_sum(array_map(fn (string $file): int => $weights[$file], $files)),
             SuiteSharding::parts(self::root(), 4),
         );
 
-        $this->assertLessThan(1.1, max($weights) / min($weights));
+        $this->assertLessThan(1.1, max($totals) / min($totals));
+    }
+
+    public function test_every_test_file_has_a_weight_and_most_have_a_recorded_time(): void
+    {
+        $files = SuiteSharding::files(self::root());
+        $weights = SuiteSharding::weights(self::root());
+        $recorded = json_decode((string) file_get_contents(self::root().'/'.SuiteSharding::WEIGHTS), true)['seconds'];
+
+        $this->assertSame($files, array_keys($weights));
+        $this->assertGreaterThan(0, min($weights));
+        // New test files fall back to their size. When many do, record a run again
+        // (tests/bin/shard-weights.php), or the parts drift apart in duration.
+        $this->assertGreaterThan(0.8, count(array_intersect_key($recorded, $weights)) / count($files));
     }
 }

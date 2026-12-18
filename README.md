@@ -375,9 +375,12 @@ with `vendor/bin/phpunit --group idp` after starting its profile. See
 
 CI runs the suite on every supported mailcow schema, each as four jobs side by side:
 `PHPUNIT_SHARD=2/4 composer test:shard` runs the second quarter of the test files
-(`tests/bin/shard-phpunit.php` splits them the same way on every machine). Operation coverage is
-then checked once per schema on the joined reports of the four parts. Locally, run the tests of
-what you changed; the whole suite on both schemas is CI's job.
+(`tests/bin/shard-phpunit.php` splits them the same way on every machine, by the time each file
+took in a recorded run, `tests/shard-weights.json`). Operation coverage is then checked once per
+schema on the joined reports of the four parts. Locally, run the tests of what you changed; the
+whole suite on both schemas is CI's job. When one part takes much longer than the others, record
+the times again: `vendor/bin/phpunit --log-junit build/junit.xml`, then
+`php tests/bin/shard-weights.php build/junit.xml`.
 
 `composer docs:assets` installs the bundled Swagger UI assets for local `/api/v2/docs`.
 [`scripts/dev/verify-nginx-snippet.sh`](scripts/dev/verify-nginx-snippet.sh) checks the integration

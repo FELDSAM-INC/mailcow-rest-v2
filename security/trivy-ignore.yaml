@@ -1,4 +1,25 @@
 # Exceptions require an exact ID, affected path/package, reason and expiration.
-# No accepted vulnerabilities or misconfigurations.
-vulnerabilities: []
+#
+# Alpine published no arm64 packages between 15 December 2026 and the release of 1.1.1, so the
+# fixed busybox (1.38.0-r12) and sqlite-libs (3.54.1-r1) exist for amd64 only and `apk upgrade`
+# has nothing to install on arm64. The exceptions below name the arm64 packages at the versions
+# Alpine still serves: the same versions on amd64, and any other version on arm64, keep failing
+# the gate. Remove them once the arm64 packages are published; they expire by themselves.
+vulnerabilities:
+  - id: CVE-2026-124747
+    purls:
+      - "pkg:apk/alpine/busybox@1.38.0-r9?arch=aarch64"
+      - "pkg:apk/alpine/busybox-binsh@1.38.0-r9?arch=aarch64"
+      - "pkg:apk/alpine/ssl_client@1.38.0-r9?arch=aarch64"
+    statement: >-
+      Heap overflow in busybox wget while it resumes an FTP download. Nothing in the image runs
+      wget; the application makes its requests through PHP's curl extension.
+    expired_at: 2027-01-08
+  - id: CVE-2026-119586
+    purls:
+      - "pkg:apk/alpine/sqlite-libs@3.54.1-r0?arch=aarch64"
+    statement: >-
+      Command execution through the .recover command of the sqlite3 shell. The image contains
+      the library only, not the shell.
+    expired_at: 2027-01-08
 misconfigurations: []

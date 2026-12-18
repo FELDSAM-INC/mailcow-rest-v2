@@ -29,6 +29,23 @@ class ReadinessChecker
     }
 
     /**
+     * Whether mailcow was updated past every schema this release knows. The remedy is then a newer
+     * API, not another mailcow.
+     */
+    public function schemaIsNewerThanSupported(): bool
+    {
+        return $this->passes(function (): bool {
+            foreach ((array) config('restv2.supported_schema_versions') as $supported) {
+                if (! SchemaVersion::isAtLeast((string) $supported) || SchemaVersion::current() === $supported) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+    }
+
+    /**
      * @return array{database: string, schema: string, redis: string, migrations: string}
      */
     public function check(): array

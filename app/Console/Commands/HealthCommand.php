@@ -23,7 +23,9 @@ class HealthCommand extends Command
     {
         if ($this->option('schema')) {
             if (! $checker->schemaSupported()) {
-                $this->error('Cannot start the API. Verify the database connection and update mailcow to 2026-11 or a supported patch release.');
+                $this->error($checker->schemaIsNewerThanSupported()
+                    ? 'Cannot start the API. mailcow\'s database schema is newer than this version supports: update the Modern UI (API and interface).'
+                    : 'Cannot start the API. Verify the database connection and update mailcow to 2026-11 or later.');
 
                 return self::FAILURE;
             }

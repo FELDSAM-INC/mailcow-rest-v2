@@ -28,7 +28,9 @@ class SchemaFixtureTest extends TestCase
         $objects = collect(DB::select('SELECT TABLE_NAME AS name, TABLE_TYPE AS type FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()'));
         $upstream = $objects->reject(fn (object $o): bool => str_starts_with($o->name, 'restv2_'));
 
-        $this->assertCount(SchemaVersion::hasNovember2026Features() ? 68 : 54, $upstream->where('type', 'BASE TABLE'));
+        // 2026-12 adds `service_settings` to the 68 tables of 2026-11.
+        $expected = SchemaVersion::isAtLeast('16122026_1435') ? 69 : (SchemaVersion::hasNovember2026Features() ? 68 : 54);
+        $this->assertCount($expected, $upstream->where('type', 'BASE TABLE'));
         $this->assertCount(6, $upstream->where('type', 'VIEW'));
     }
 

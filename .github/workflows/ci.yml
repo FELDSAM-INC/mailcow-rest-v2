@@ -126,11 +126,16 @@ jobs:
         run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app "$DEV_IMAGE" vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
   tests:
-    name: Tests (schema 2026-11)
+    name: Tests (schema ${{ matrix.schema }})
     needs: dev-image
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every supported mailcow schema: the fixtures of tests/fixtures/schema.
+        schema: ['2026-11', '2026-12a']
     env:
-      MAILCOW_SCHEMA: '2026-11'
+      MAILCOW_SCHEMA: ${{ matrix.schema }}
     services:
       mariadb:
         image: mariadb:10.11

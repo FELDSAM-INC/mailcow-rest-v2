@@ -5,7 +5,8 @@ images from GHCR; you do not need PHP, Node.js, a compiler or a GitHub account.
 The default `latest` tags track tested builds of `main`, not a stable release.
 For fixed versions, choose the tags or digests listed on the package pages.
 
-This version requires **mailcow 2026-11** with database schema `02112026_1600`.
+This version requires **mailcow 2026-11 or 2026-12**, with database schema `02112026_1600` or
+`16122026_1435`.
 Update upstream mailcow to its latest patch before installing the API and UI.
 See [supported mailcow releases](../README.md#supported-mailcow-releases) and
 [the November adaptation notes](mailcow-2026-11.md).

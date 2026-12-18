@@ -9,7 +9,7 @@ This version requires **mailcow 2026-11 or 2026-12**, with database schema `0211
 `16122026_1435`.
 Update upstream mailcow to its latest patch before installing the API and UI.
 See [supported mailcow releases](../README.md#supported-mailcow-releases) and
-[the November adaptation notes](mailcow-2026-11.md).
+the adaptation notes for [2026-11](mailcow-2026-11.md) and [2026-12](mailcow-2026-12.md).
 
 The examples use `mailcow-dev.feldhost.cz` and `/root/mailcow-dockerized`. Change these two values
 if your server is different. You need Git, OpenSSL and Docker Compose with `--wait` support.

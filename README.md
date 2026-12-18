@@ -31,7 +31,8 @@ Use the latest patched upstream release. The API checks the database before migr
 A future schema change needs a matching fixture and a validated API release.
 
 See the [compatibility guide](https://github.com/FELDSAM-INC/mailcow-modern-ui/blob/main/docs/compatibility.md)
-and [November feature notes](docs/mailcow-2026-11.md).
+and the notes on [mailcow 2026-11](docs/mailcow-2026-11.md) and
+[mailcow 2026-12](docs/mailcow-2026-12.md).
 
 ## Architecture
 

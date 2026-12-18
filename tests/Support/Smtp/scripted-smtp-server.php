@@ -21,8 +21,12 @@
  * It exits after the session, or after 30 seconds without a connection.
  */
 
-[$self, $scriptPath, $receivedPath] = $argv + [null, null, null];
-$certPath = $argv[3] ?? null;
+// The command line is read from $_SERVER: PHP's CLI always fills it. Static analysis no longer
+// takes the globals $argv and $argc for granted, because PHP 8.5 turned register_argc_argv off
+// by default.
+$arguments = $_SERVER['argv'];
+[$self, $scriptPath, $receivedPath] = $arguments + [null, null, null];
+$certPath = $arguments[3] ?? null;
 $script = json_decode((string) file_get_contents((string) $scriptPath), true, flags: JSON_THROW_ON_ERROR);
 $received = [];
 

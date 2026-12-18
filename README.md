@@ -34,7 +34,7 @@ and [November feature notes](docs/mailcow-2026-11.md).
 
 ## Architecture
 
-- **One container** (`ghcr.io/feldsam-inc/mailcow-rest-v2`): Laravel 13 on PHP 8.4 under php-fpm,
+- **One container** (`ghcr.io/feldsam-inc/mailcow-rest-v2`): Laravel 13 on PHP 8.5 under php-fpm,
   as the non-root user `www-data`, with a read-only root filesystem. It joins mailcow through
   `docker-compose.override.yml`; no other mailcow container or file is patched.
 - **Routing**: nginx-mailcow reaches it over FastCGI through mailcow's `site.*.custom` include
@@ -315,7 +315,7 @@ Extend these boundaries rather than introducing another body decoder or configur
 ## Development
 
 The supported development path needs Docker with Compose v2 and Git. PHP, Composer, Node and the
-required extensions run in the `app` container; the current image uses PHP 8.4. Run commands from
+required extensions run in the `app` container; the current image uses PHP 8.5. Run commands from
 this repository's root. [`compose.yaml`](compose.yaml) binds source into the container and uses
 `RESTV2_UID`/`RESTV2_GID` (default 1000) for generated-file ownership.
 

@@ -2,7 +2,7 @@
 #
 # mailcow REST API v2 container image (research R1, R23).
 #
-#   base        php-fpm 8.4 with the runtime extensions, non-root (uid 82)
+#   base        php-fpm 8.5 with the runtime extensions, non-root (uid 82)
 #   dev         base plus the toolchain (Composer, Node, database and Redis clients, pcov)
 #   assets      the bundled contract and the Swagger UI assets (Node)
 #   vendor      the application with its production dependencies (without the dev toolchain)
@@ -10,9 +10,10 @@
 #
 # Build context: the repository root (`docker build -f docker/php/Dockerfile .`).
 
-ARG PHP_IMAGE=php:8.4-fpm-alpine@sha256:93aa3f61216b73cc6f878235c9772849449f4efc18dfe3d6678eed645076c00d
-
-FROM ${PHP_IMAGE} AS base
+# The digest is pinned in the FROM line itself. Dependabot proposes a new digest when the 8.5
+# tag moves, which is how PHP's security releases arrive; it does not follow a pin kept in an
+# ARG, and that left the image on PHP 8.4.27 through two security releases.
+FROM php:8.5-fpm-alpine@sha256:63f9ff562ce08e04f67ea19cf55d278e27a2995d0b452528f339627a74af2c7f AS base
 
 # ldap (feature 012, research R2): the LDAP identity provider. libldap and the CA bundle stay at
 # runtime; openldap-dev is only needed to compile the extension.
@@ -26,12 +27,12 @@ RUN set -eux; \
     docker-php-ext-configure gd --with-jpeg; \
     docker-php-ext-install -j"$(nproc)" pdo_mysql intl ldap gd; \
     php -m | grep -qi '^gd$'; \
-    # OPcache is compiled into the official PHP 8.4 images; install it only where it is not.
+    # OPcache is part of PHP itself since 8.5; install it only where it is not.
     if ! php -m | grep -qi '^Zend OPcache$'; then docker-php-ext-install opcache; fi; \
     apk del .build-deps
 
 # Keep extension versions in separate layers: updating one does not recompile the core extensions.
-ARG PHPREDIS_VERSION=6.2.0
+ARG PHPREDIS_VERSION=6.3.0
 RUN set -eux; \
     apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers; \
     pecl install "redis-${PHPREDIS_VERSION}"; \
@@ -40,7 +41,7 @@ RUN set -eux; \
     rm -rf /tmp/pear ~/.pearrc
 
 # Feature 006: the legacy MIME parser needs mailparse (PHP-3.01).
-ARG MAILPARSE_VERSION=3.2.0
+ARG MAILPARSE_VERSION=3.2.2
 RUN set -eux; \
     apk add --no-cache --virtual .build-deps $PHPIZE_DEPS; \
     pecl install "mailparse-${MAILPARSE_VERSION}"; \

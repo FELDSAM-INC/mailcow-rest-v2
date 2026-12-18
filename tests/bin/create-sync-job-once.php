@@ -11,7 +11,12 @@ use Illuminate\Http\Request;
  *   php tests/bin/create-sync-job-once.php <X-API-Key> <JSON body>
  */
 
-if ($argc !== 3) {
+// The command line is read from $_SERVER: PHP's CLI always fills it. Static analysis no longer
+// takes the globals $argv and $argc for granted, because PHP 8.5 turned register_argc_argv off
+// by default.
+$arguments = $_SERVER['argv'];
+
+if (count($arguments) !== 3) {
     fwrite(STDERR, "usage: create-sync-job-once.php <X-API-Key> <JSON body>\n");
     exit(64);
 }
@@ -26,11 +31,11 @@ $app = require __DIR__.'/../../bootstrap/app.php';
 $kernel = $app->make(Kernel::class);
 
 $request = Request::create('/api/v2/sync-jobs', 'POST', [], [], [], [
-    'HTTP_X_API_KEY' => $argv[1],
+    'HTTP_X_API_KEY' => $arguments[1],
     'HTTP_ACCEPT' => 'application/json',
     'CONTENT_TYPE' => 'application/json',
     'REMOTE_ADDR' => '127.0.0.1',
-], $argv[2]);
+], $arguments[2]);
 
 $response = $kernel->handle($request);
 echo $response->getStatusCode();

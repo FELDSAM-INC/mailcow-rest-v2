@@ -21,7 +21,7 @@ surface. Never modify `source_code/`.
 **Roadmap**: `docs/roadmap.md`.
 
 **Development** (decided in `specs/001-auth-sessions-api-keys/plan.md` and `research.md`):
-- Everything runs in the Docker dev stack (`compose.yaml`: php-fpm 8.4, nginx, MariaDB 10.11, Redis
+- Everything runs in the Docker dev stack (`compose.yaml`: php-fpm 8.5, nginx, MariaDB 10.11, Redis
   7.4.11). Run `docker compose run --rm app composer test`, then `vendor/bin/pint --test` and
   `vendor/bin/phpstan analyse`. The host PHP is too old. Timing tests (`#[Group('performance')]`)
   are left out of `composer test`; run `composer test:performance` on an otherwise idle machine.

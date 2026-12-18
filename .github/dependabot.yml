@@ -33,3 +33,7 @@ updates:
     ignore:
       - dependency-name: node
         update-types: ['version-update:semver-major']
+      # A newer PHP line is a migration with its own test run. The digest pinned for the current
+      # line still follows PHP's patch and security releases.
+      - dependency-name: php
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']

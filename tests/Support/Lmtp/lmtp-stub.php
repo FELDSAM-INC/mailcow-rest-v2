@@ -13,7 +13,11 @@
  * right after the greeting on the first connection (`dropFirst`).
  */
 
-[$script, $portFile, $logFile] = [json_decode((string) file_get_contents($argv[1]), true), $argv[2], $argv[3]];
+// The command line is read from $_SERVER: PHP's CLI always fills it. Static analysis no longer
+// takes the globals $argv and $argc for granted, because PHP 8.5 turned register_argc_argv off
+// by default.
+$arguments = $_SERVER['argv'];
+[$script, $portFile, $logFile] = [json_decode((string) file_get_contents($arguments[1]), true), $arguments[2], $arguments[3]];
 $server = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
 
 if ($server === false) {

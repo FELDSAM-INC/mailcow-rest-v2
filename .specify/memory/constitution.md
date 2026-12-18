@@ -1,3 +1,16 @@
+<!--
+Sync Impact Report (1.2.0)
+- Version change: 1.1.1 → 1.2.0 (MINOR: new guidance in Development Workflow & Quality Gates)
+- Added: "Short feedback loops": targeted local tests, CI on `main` as the one full gate with the
+  suite in parallel parts on every supported schema, a 15-minute budget for the workflow, one push
+  per batch, the day-dependent gates first, one local test run at a time, release scans after
+  green CI, the maintainer's check of `latest` before a release, and the single `tasks.md` for an
+  adaptation to a new upstream mailcow release.
+- Governance: the owner decisions of 2026-12-13 and 2026-12-18 are recorded.
+- Principles: unchanged. VII (Test-First) still holds: what moved is where the whole suite runs.
+- Templates: no change. `README.md` describes `composer test:shard`; `AGENTS.md` keeps the release
+  scan rule.
+-->
 # mailcow REST API v2 Constitution
 
 mailcow-rest-v2 is a standards-compliant REST API for mailcow-dockerized. It replaces the legacy
@@ -162,6 +175,29 @@ upstream mailcow, and so that mailcow contributors can work on it.
   6. Pint formatting and static analysis pass.
 - When a feature changes the contract, the release notes list it, so that mailcowui-ng can bump
   its pinned version.
+- **Short feedback loops.** The gates above stay; the way to them is kept as short as they allow.
+  - *Locally*, run the tests of what changed, Pint and static analysis, and push. The whole suite
+    is not run before a push. The exception is a change that reaches everything: a new PHP or
+    framework line, or a new schema fixture.
+  - *CI on `main` is the one full gate.* It runs the whole suite on every supported mailcow
+    schema, as parallel parts, and checks contract coverage on their joined reports. A release tag
+    gives the image that CI built for the commit its version tag; nothing is built or tested again.
+  - *The workflow on `main` finishes in under 15 minutes.* A job that grows past that is split,
+    not waited for.
+  - *One push for one batch of work.* A push to `main` cancels the run in progress, so related
+    commits go up together, and never while a run is about to publish an image someone waits for.
+  - *The gates that depend on the day are looked at first.* The dependency audit and the image
+    vulnerability scan change with new advisories, not with the code. Before release work they are
+    run on the published images, so that the fix is in the first push and not in a third CI run.
+  - *One local test run at a time* on a shared test database, and no second test stack where the
+    first one will do.
+  - *Release scans follow green CI*, on the exact commits that ship (`AGENTS.md`): a failed run
+    means a new commit and a new scan.
+  - *The maintainer tries `latest` on the staging mailcow before a release is tagged.*
+  - *An adaptation to a new upstream mailcow release* is tracked in one
+    `specs/NNN-mailcow-YYYY-MM/tasks.md` with its scope, checklist and validation notes, as
+    feature 014 was, instead of the full Spec Kit sequence. A new feature area of its own still
+    gets a specification.
 - **Git**: commit directly to `main`, with no feature branches and no pull requests. Parallel implementation
   may use short-lived local git worktrees on temporary local branches (`wt/NNN`), each rebased onto
   `main` and fast-forwarded when its gates are green, then deleted. Such branches are never pushed,
@@ -187,6 +223,11 @@ upstream mailcow, and so that mailcow contributors can work on it.
   - GPL-3.0 for both repositories, and commits go directly to `main` (added in 1.1.0).
   - Short-lived local worktree branches for parallel implementation, never pushed (added in
     1.1.1).
+- Owner decisions on 2026-12-13 and 2026-12-18 (added in 1.2.0): CI on `main` is the one full
+  gate and a release tag promotes its image; the workflow is to be as short as the gates allow
+  ("optimal workflow, as short and fast as possible"), which the "Short feedback loops" rules
+  spell out; a release follows the maintainer's check of `latest` on the staging mailcow. The
+  single `tasks.md` for an upstream adaptation is the convention feature 014 established.
 - Agent runtime guidance lives in `CLAUDE.md` and MUST NOT contradict this document.
 
-**Version**: 1.1.1 | **Ratified**: 2026-10-18 | **Last Amended**: 2026-10-18
+**Version**: 1.2.0 | **Ratified**: 2026-10-18 | **Last Amended**: 2026-12-18

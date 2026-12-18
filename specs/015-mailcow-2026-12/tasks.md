@@ -19,9 +19,17 @@ Sources:
 ## Rules for this feature
 
 - A feature of 2026-12 is offered when the installation can serve it, not when the schema string
-  matches: the table `service_settings` exists, Redis `PM_SERVICES` lists the service, and
-  dockerapi answers the `pm` task. On 2026-11 the operations answer with the capability refusal
-  the other gated features use, and the interface hides the entry.
+  matches. For service settings that means three things of different weight:
+  - The table `service_settings` exists. This is the only refusal: without it (2026-11) every
+    operation answers with the capability refusal the other gated features use (`409`,
+    `about:blank`), `GET /capabilities/settings` reports `serviceSettings: false`, and the
+    interface hides the entry.
+  - Redis `PM_SERVICES` lists the service. A service that is not listed does not exist: `404`,
+    and it is absent from the list of services.
+  - The process manager answers through dockerapi. One that does not answer is a state, not a
+    refusal: reads return `reachable: false` with what is stored, a change is stored and reports
+    `meta.reloaded: false`, and only the job run is refused (`409
+    service-container-unreachable`). The classic interface behaves the same way.
 - Legacy parity is the default for everything not listed here.
 - Stock dockerapi is reached without verifying its certificate (maintainer decision of
   18 December 2026, `docs/security-checks.md`). Nothing here changes that.
@@ -45,16 +53,25 @@ Sources:
   "DANE fails" once records exist without the active one, DKIM compared on `p=` only, SPF valid
   for an IPv4-only server. Also from upstream's rules: TLS reporting is no longer optional, and
   the zone file carries the server-wide records inside the name.
-- [ ] Service settings (admin only): the settings a service publishes (`PM_SERVICES`), their
+- [x] Service settings (admin only): the settings a service publishes (`PM_SERVICES`), their
   values and sources (`service_settings` over `mailcow.conf`), validation of the nine types with
   parity tests against upstream's `Types.php`, save, reset to `mailcow.conf`, status of the
   service and its jobs, "run now". ACME is the only service today.
-- [ ] ACME reference data: certificate authorities (`AcmeProviders/*.json`) and the DNS API list
-  (`dns-apis.json` through the published service information).
+  - Six operations: `listSettingsServices`, `getServiceSettings`, `updateServiceSettings`,
+    `getServiceStatus`, `runServiceJobs`, `listAcmeCertificateAuthorities`; problem type
+    `service-container-unreachable`; audit events `serviceSettingsUpdate` and `serviceJobRun`.
+  - One `PATCH` changes and resets (`null`) together; every invalid entry is named.
+  - The process manager is asked for `status`, `reload` and `run` only, built from constants;
+    the container follows from the published service name.
+  - Secrets and access data are write-only; the version tag is an HMAC.
+- [x] ACME reference data: certificate authorities (`AcmeProviders/*.json`) and the DNS API list
+  (`dns-apis.json` through the published service information). The DNS API list has no operation
+  of its own: the settings read carries it as the `choices` of `ACME_DNS_PROVIDER`, in the order
+  of the classic page, and the `fieldSets` of `ACME_DNS_CREDENTIALS`.
 - [x] Apple profile: `CalDAVPort` as an integer.
 - [x] Language `ar-sa` in the list of interface languages.
 - [x] nginx: HSTS `max-age=31536000` in the copied site configuration.
-- [ ] Contract, feature registry, problem types, audit events, `docs/mailcow-2026-12.md`,
+- [x] Contract, feature registry, problem types, audit events, `docs/mailcow-2026-12.md`,
   legacy inventory, roadmap allocation.
 - [ ] Interface (repository `mailcowui-ng`, `specs/015-mailcow-2026-12/tasks.md` there): the DNS
   check, Services → ACME, the domain search in the domain administrator form, `ar-sa`.
@@ -63,8 +80,6 @@ Release publication additionally requires fresh sequential full Codex Security s
 final application commits, following the root AGENTS.md rule.
 
 ## Validation (not a release handoff)
-
-Filled in as the items land.
 
 DNS check and the three small parity items (18 December 2026). The contract change is additive:
 `group`, `state` and `tlsa` of a check, `stateSummary` of a result and the check
@@ -82,3 +97,26 @@ fixtures (784 tests each on `2026-12a` and `2026-11`), with every response valid
 contract. Pint and PHPStan pass, and `nginx -t` accepts the site snippet. The Apple profile
 fixtures are upstream's own output at `2026-12a`; against `2026-09a` one line differs. The whole
 suite was not run locally: CI runs it.
+
+Service settings and the ACME reference data (18 December 2026, branch `wt/015-services`):
+
+- Upstream's `Types.php` and mailcow-pm's `Types.py` of tag `2026-12a` were run in the tag's own
+  images (`ghcr.io/mailcow/phpfpm:8.5.14-1`, `ghcr.io/mailcow/acme:2.00`) over 297 inputs; the
+  port answers all of them as `Types.php` does. Three accepted values are ones mailcow-pm would
+  ignore (a choice listed as a JSON boolean or float, and bytes that are not UTF-8); none can be
+  reached with the settings the acme image publishes or through a JSON request.
+- The feature's tests, the container service client tests and the contract, registry, audit and
+  problem consistency tests pass on both schema fixtures: 1,036 tests on `2026-12a` (13 skipped:
+  the refusal tests of the older schema) and on `2026-11` (109 skipped: the tests that need the
+  table). Pint and PHPStan pass on the whole project. The contract lints and has no breaking
+  change against `v1.1.1`. The whole suite was not run locally; CI runs it.
+- Real answers of a mailcow 2026-12a installation (staging: acme 2.00, dockerapi 2.17) were
+  compared: the value of `PM_SERVICES` for `acme` is identical to the description the tests build
+  from upstream's files (`published` aside), and the API's code reads the real `mailcow-pm status`
+  answer into documents that are valid against the contract. The tests use that status answer,
+  anonymised (`tests/fixtures/service-settings/recorded/pm-status-acme.json`).
+- Still to check on the staging mailcow before a release: a save, a reset and "Check now" through
+  dockerapi 2.17 end to end (the `reload` and `run` answers, `source: service` afterwards), the
+  duration of a status read (the sample's timing was not captured), a status with certificates
+  per mail domain, CA certificates and DNS access data, and dockerapi's answer on a 2026-11
+  installation.

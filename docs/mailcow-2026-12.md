@@ -123,3 +123,89 @@ missing TLS reporting record as missing instead of optional.
 - **nginx**: `deploy/nginx/site.restv2.custom` repeats `Strict-Transport-Security` in the location
   of the quarantine notification links with `max-age=31536000`, the value of mailcow 2026-12's
   site template (it was 15768000). Copy the file again when updating.
+
+## Service settings and ACME
+
+mailcow 2026-12 lets a service container take settings from the interface instead of
+`mailcow.conf`. The container's process manager (`mailcow-pm`) publishes which settings it takes
+and of which type, reads their values from the table `service_settings`, and reports its status.
+Today only the ACME service does this. The classic page is System › Configuration › Services ›
+ACME.
+
+| Feature | API | UI |
+| --- | --- | --- |
+| Services that publish settings | `GET /settings/services` | Services menu |
+| Settings of a service | `GET`, `PATCH /settings/services/{service}` | Services › ACME form |
+| Status, jobs and certificates | `GET /settings/services/{service}/status` | Certificate table, job line |
+| "Check now" | `POST /settings/services/{service}/job-runs` | Check now |
+| Certificate authorities | `GET /acme-certificate-authorities` | CA selection |
+
+Administrators only. An administrator's read-only key may read and may neither change settings
+nor start jobs. The contract served at `/api/v2/docs` documents the bodies and the rules.
+
+**When it is offered.** `GET /capabilities/settings` reports `serviceSettings`: `true` when the
+installation has the table `service_settings`. Without it (mailcow 2026-11) every operation above
+answers `409` (`about:blank`, "Service settings require mailcow 2026-12."), as the operations that
+need mailcow 2026-11 do on older installations. A service that published nothing is `404`. A
+process manager that does not answer is a state and not a refusal: reads return
+`reachable: false` with what is stored, a change is stored and reports `meta.reloaded: false`, and
+only "Check now" is refused (`409 service-container-unreachable`). The classic interface behaves
+the same way.
+
+**Settings.** The read describes each setting by one of mailcow's nine types (`bool`, `hosts`,
+`url`, `email`, `text`, `choice`, `secret`, `pem`, `credentials`) with its value, its source
+(`interface`, `mailcowConf`, `global`) and whether the running service uses it. A `choice` carries
+its choices in the order the classic page presents them; `credentials` carries the fields of every
+selectable entry (for ACME: the DNS APIs of acme.sh and their variables). A form can be built from
+the read alone.
+
+A change sends `values`: setting names to typed values, or `null` to return a setting to
+`mailcow.conf`. Values are checked exactly as upstream's `Types.php` checks them and stored in
+the form `mailcow.conf` uses. Parity is tested against upstream's own answers for a table of
+inputs (`tests/fixtures/legacy/service-setting-types/`, regenerated per upstream tag with
+`scripts/legacy/generate-service-setting-type-goldens.sh`). The same table records whether
+mailcow-pm's own check (`Types.py`) takes each accepted value: it is the laxer side, so what the
+API stores is what the container uses.
+
+Where the API differs from the classic interface on purpose:
+
+- One request changes and resets settings together, and names every invalid entry. The classic
+  interface has two calls and stops at the first invalid entry. Nothing is stored unless
+  everything is valid, as before.
+- Values are typed: a boolean, a list of host names, named values for access data. Each named
+  value is checked on its own, so a line break in a value can never add a second name.
+- The version tag (`ETag`, `If-Match`) protects against the classic interface changing the same
+  rows in between.
+- A name sent twice in access data is refused; the classic interface keeps both lines.
+- Access data cannot be sent in a request that resets the setting that selects its fields.
+- An unreachable Redis answers `503` instead of "unknown service".
+
+**Secrets.** Values of `secret` and `credentials` settings are write-only. They are stored in
+`service_settings` as mailcow stores them and appear nowhere else: not in a response, a problem,
+the audit log or the service log. A read says whether one is set and, for access data, which names
+are stored. The audit event `serviceSettingsUpdate` names the settings that changed and those that
+were reset, never a value.
+
+**Process manager.** The API asks the process manager for `status`, `reload` and `run`, through
+mailcow's container service. Its `call` task, which runs commands a service defines, is not
+exposed and cannot be sent. Which container is asked follows from the published service name
+(`<service>-mailcow`), never from the request. Status reads and the reload wait 30 seconds at
+most; "Check now" waits for `DOCKER_TIMEOUT`.
+
+**Certificate authorities.** The list comes from mailcow's
+`data/web/inc/lib/mailcow/ServiceSettings/AcmeProviders/*.json` under the existing read-only mount
+of `data/web/inc` (`RESTV2_MAILCOW_INC_DIR`); no new mount is needed. A file mailcow itself would
+leave out is left out, at most 100 files of 16 KiB are read, and without the mount the list holds
+Let's Encrypt.
+
+**Checked against a mailcow 2026-12a installation.** The value of `PM_SERVICES` for `acme` and
+the answer of `mailcow-pm status` were read on the staging server (acme 2.00, dockerapi 2.17). The
+published description is identical to the one the tests build from upstream's files. The API's
+own code reads both answers, and what it makes of them is valid against the contract. The tests
+use that status answer, anonymised (`tests/fixtures/service-settings/recorded/pm-status-acme.json`).
+
+Still to check there before a release, because no sample covers it: a save, a reset and "Check
+now" through dockerapi end to end (the answers of `reload` and `run`, and `source: service` in
+the status afterwards); how long a status read takes, also with certificates per mail domain;
+CA certificates and DNS access data in the status; and what dockerapi 2.16 answers for the
+process manager on a 2026-11 installation.

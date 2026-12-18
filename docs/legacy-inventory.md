@@ -222,3 +222,25 @@ Other parity changes of 2026-12 (feature 015): the Apple connection profile writ
 an integer (`mobileconfig.php`), `ar-sa` is in the default list of interface languages
 (`$AVAILABLE_LANGUAGES`), and `deploy/nginx/site.restv2.custom` repeats
 `Strict-Transport-Security` with `max-age=31536000`.
+
+### Service settings and ACME (feature 015, mailcow 2026-12)
+
+| Legacy | `/api/v2` operations |
+|---|---|
+| *form* Services menu of System › Configuration (`SettingsService::has()`) | `listSettingsServices` (`GET /settings/services`), `serviceSettings` of `getSettingsCapabilities` |
+| `get/service_settings/{service}` (`SettingsService::get()`), settings part | `getServiceSettings` (`GET /settings/services/{service}`) |
+| `get/service_settings/{service}`, `status` part; *form* certificate table, job line, CA certificates in use | `getServiceStatus` (`GET /settings/services/{service}/status`) |
+| `edit/service_settings/{service}` (`SettingsService::save()`), `delete/service_settings/{service}` (`SettingsService::reset()`) | `updateServiceSettings` (`PATCH /settings/services/{service}`; `null` resets) |
+| `edit/service_job/{service}` (`SettingsService::run()`), *form* "Check now" | `runServiceJobs` (`POST /settings/services/{service}/job-runs`) |
+| DNS API list rendered into the page (`DnsProviders::all()`) | `choices` of `ACME_DNS_PROVIDER` and `fieldSets` of `ACME_DNS_CREDENTIALS` in `getServiceSettings` |
+| CA list rendered into the page (`AcmeProviders::all()`) | `listAcmeCertificateAuthorities` (`GET /acme-certificate-authorities`) |
+
+Unchanged in mailcow: the acme container and its process manager read `service_settings` and
+publish `PM_SERVICES`; dockerapi runs `mailcow-pm`. The process manager's `call` task has no
+operation.
+
+Deviations (docs/mailcow-2026-12.md): typed values instead of strings; one request for changes
+and resets, stored together, every invalid entry named; version tags; duplicate names in access
+data refused; access data refused while its selecting setting is reset; `503` for an unreachable
+Redis; `409` on installations without the table; audit records in the API's audit log with the
+names of the settings, where legacy logs the names in the `logs` table.

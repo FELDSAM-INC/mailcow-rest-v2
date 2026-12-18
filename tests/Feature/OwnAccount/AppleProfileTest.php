@@ -124,7 +124,7 @@ class AppleProfileTest extends TestCase
 
         $this->assertProfileHeaders($response);
         $plist = (string) $response->getContent();
-        $this->assertSame(self::normalized((string) file_get_contents(self::FIXTURES.'/2026-09a-email.plist')), self::normalized($plist));
+        $this->assertSame(self::normalized((string) file_get_contents(self::FIXTURES.'/2026-12a-email.plist')), self::normalized($plist));
         $mail = self::payload($plist, 'com.apple.mail.managed');
         $this->assertSame('Anna & <B>', $mail['EmailAccountName']);
         $this->assertSame('org.example.anna.appleprofile.mailcowUI.email', $mail['PayloadIdentifier']);
@@ -139,8 +139,10 @@ class AppleProfileTest extends TestCase
     {
         $plist = (string) $this->get(self::URL)->assertOk()->getContent();
 
-        $this->assertSame(self::normalized((string) file_get_contents(self::FIXTURES.'/2026-09a-full.plist')), self::normalized($plist));
-        $this->assertStringContainsString("<key>CalDAVPort</key>\n        <real>443</real>", $plist);
+        $this->assertSame(self::normalized((string) file_get_contents(self::FIXTURES.'/2026-12a-full.plist')), self::normalized($plist));
+        // mailcow 2026-12 writes the CalDAV port as an integer, like the CardDAV port (feature 015).
+        $this->assertStringContainsString("<key>CalDAVPort</key>\n        <integer>443</integer>", $plist);
+        $this->assertStringNotContainsString('<real>', $plist);
         $this->assertStringContainsString("<key>CardDAVPort</key>\n        <integer>443</integer>", $plist);
         $this->assertSame('/SOGo/dav/anna@example.org', self::payload($plist, 'com.apple.caldav.account')['CalDAVPrincipalURL']);
     }

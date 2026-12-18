@@ -70,7 +70,7 @@
         <key>CalDAVHostName</key>
         <string>mail.example.org</string>
         <key>CalDAVPort</key>
-        <real>443</real>
+        <integer>443</integer>
         <key>CalDAVPrincipalURL</key>
         <string>/SOGo/dav/anna@example.org</string>
         <key>CalDAVUseSSL</key>

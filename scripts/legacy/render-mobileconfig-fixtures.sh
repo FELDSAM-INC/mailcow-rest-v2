@@ -5,7 +5,7 @@
 # (feature 005 T120). The template part (from `echo '<?xml`) runs unmodified; the values it reads
 # are set beforehand, and getGUID() answers a fixed UUID. See the README next to the fixtures.
 #
-#   scripts/legacy/render-mobileconfig-fixtures.sh 2026-09a
+#   scripts/legacy/render-mobileconfig-fixtures.sh 2026-12a
 #
 # MAILCOW_REPO is a mailcow-dockerized checkout (default ./source_code). Only tags are accepted.
 

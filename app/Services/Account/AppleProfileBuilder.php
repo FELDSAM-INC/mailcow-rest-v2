@@ -9,8 +9,9 @@ use XMLWriter;
 /**
  * The unsigned Apple connection profile of legacy `mobileconfig.php` (feature 005 FR-082, research
  * R18): the same payloads, keys and order, written with XMLWriter so that every value is escaped.
- * Payload UUIDs are random v4 UUIDs in upper case (legacy uses an MD5-based GUID); the CalDAV port
- * stays a `<real>` and the CardDAV port an `<integer>`, as legacy writes them.
+ * Payload UUIDs are random v4 UUIDs in upper case (legacy uses an MD5-based GUID). The CalDAV and
+ * the CardDAV port are `<integer>`, as legacy writes them since 2026-12 (the CalDAV port was a
+ * `<real>` before, feature 015).
  */
 class AppleProfileBuilder
 {
@@ -75,7 +76,7 @@ class AppleProfileBuilder
             self::dict($xml, [
                 ['CalDAVAccountDescription', 'string', $email],
                 ['CalDAVHostName', 'string', self::setting($autodiscover, 'caldav', 'server')],
-                ['CalDAVPort', 'real', self::setting($autodiscover, 'caldav', 'port')],
+                ['CalDAVPort', 'integer', self::setting($autodiscover, 'caldav', 'port')],
                 ['CalDAVPrincipalURL', 'string', '/SOGo/dav/'.$email],
                 ['CalDAVUseSSL', 'true', null],
                 ['CalDAVUsername', 'string', $email],

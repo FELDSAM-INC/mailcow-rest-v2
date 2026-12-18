@@ -37,6 +37,10 @@ surface. Never modify `source_code/`.
   keys use `restv2:`. Problem types are `/api/v2/problems/<name>`, documented in
   `docs/problems.md`.
 - Lint the contract with `npx --yes @redocly/cli@2.64.1 lint api/openapi.yaml`.
+- A change to `.github/workflows/` is covered by tests that pin the jobs and what publishing
+  depends on: run `node --test scripts/security/*.test.mjs scripts/ci/*.test.mjs
+  scripts/contract/*.test.mjs` before pushing it. A new schema fixture makes CI's Contract job run
+  `scripts/legacy/check-handoff-assumptions.sh <release>` against that upstream tag; run it too.
 - The compose project is `restv2`; nginx serves `http://127.0.0.1:18080/api/v2/` and MariaDB and
   Redis publish no host ports. Every test request and response is validated against
   `build/contract/openapi.json` (`tests/TestCase.php`); test-only routes go under `/api/v2/__testing/`.

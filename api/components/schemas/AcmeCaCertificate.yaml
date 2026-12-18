@@ -1,0 +1,21 @@
+type: object
+description: A CA certificate the ACME service trusts for an ACME service of one's own.
+required: [subject, notAfter, source]
+properties:
+  subject:
+    description: Distinguished name of its subject.
+    oneOf:
+      - type: string
+      - type: 'null'
+    examples: ['O=Example, CN=Example Root CA']
+  notAfter:
+    description: End of its validity.
+    oneOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+  source:
+    type: string
+    description: '`interface`: the setting `ACME_CA_CERT`. `file`: `data/conf/acme/ca.pem`.'
+    enum: [interface, file]
+additionalProperties: false

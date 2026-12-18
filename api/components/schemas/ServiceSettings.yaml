@@ -1,0 +1,33 @@
+type: object
+description: |
+  The settings of one service. `mailcow.conf` is the base: a value stored through an interface
+  (table `service_settings`) overrides it until it is reset. The version tag covers the stored
+  values only, never what the service reports. The legacy interface and `/api/v1` edit the same
+  values.
+required: [service, containerName, reachable, settings, etag]
+properties:
+  service:
+    type: string
+    description: Name of the service.
+    examples: [acme]
+  containerName:
+    type: string
+    description: Compose service name of its container.
+    examples: [acme-mailcow]
+  reachable:
+    type: boolean
+    description: |
+      Whether the service's process manager answered. `false` when its container is not running
+      or the installation's container service does not offer the process manager yet. Values can
+      be stored all the same; they apply when the service starts or reloads next. While `false`,
+      `applied` is `null` for every setting, and a setting without a stored value has neither a
+      value nor a source.
+  settings:
+    type: array
+    description: Every setting of a known type, in the order the service publishes them.
+    items:
+      $ref: './ServiceSetting.yaml'
+  etag:
+    type: string
+    description: Version tag of the stored values, equal to the `ETag` header.
+additionalProperties: false

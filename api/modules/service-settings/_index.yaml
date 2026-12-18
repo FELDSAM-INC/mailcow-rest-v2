@@ -1,0 +1,13 @@
+# Paths of the service-settings module (feature 015, mailcow 2026-12): the settings that mailcow's
+# service containers publish and take from the interface, the status and the jobs of such a
+# service, and the certificate authorities the ACME page offers.
+/settings/services:
+  $ref: './services.yaml'
+/settings/services/{service}:
+  $ref: './service-settings.yaml'
+/settings/services/{service}/status:
+  $ref: './service-status.yaml'
+/settings/services/{service}/job-runs:
+  $ref: './service-job-runs.yaml'
+/acme-certificate-authorities:
+  $ref: './acme-certificate-authorities.yaml'

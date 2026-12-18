@@ -1,0 +1,18 @@
+description: The service's process manager accepted the request to run its jobs now.
+headers:
+  Audit-Recorded:
+    description: |
+      Sent with the value `false` only when the request was carried out but its audit record could
+      not be written (the failure is in the service log). Absent otherwise.
+    required: false
+    schema:
+      type: string
+      enum: ["false"]
+content:
+  application/json:
+    schema:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '../schemas/ServiceJobRun.yaml'

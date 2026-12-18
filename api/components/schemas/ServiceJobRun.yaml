@@ -1,0 +1,13 @@
+type: object
+description: An accepted request to run the jobs of a service now.
+required: [service, acceptedAt]
+properties:
+  service:
+    type: string
+    description: Name of the service.
+    examples: [acme]
+  acceptedAt:
+    type: string
+    format: date-time
+    description: When the service's process manager accepted the request.
+additionalProperties: false

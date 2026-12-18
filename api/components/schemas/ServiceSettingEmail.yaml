@@ -1,0 +1,13 @@
+description: "A setting of the type `email`: one e-mail address."
+allOf:
+  - $ref: './ServiceSettingCommon.yaml'
+  - type: object
+    required: [type, value]
+    properties:
+      type:
+        const: email
+      value:
+        description: "The address, `null` when no value is known."
+        oneOf:
+          - type: string
+          - type: 'null'

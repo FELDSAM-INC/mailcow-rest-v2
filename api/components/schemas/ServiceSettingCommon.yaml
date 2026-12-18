@@ -1,0 +1,26 @@
+type: object
+description: What every setting of a service carries, whatever its type.
+required: [name, source, applied]
+properties:
+  name:
+    type: string
+    pattern: '^[A-Z][A-Z0-9_]*$'
+    description: Name of the setting, which is the variable of `mailcow.conf` it overrides.
+    examples: [ADDITIONAL_SAN]
+  source:
+    description: |
+      Where the value comes from. `null` when no value is known: nothing is stored, and the
+      service reports none or cannot be reached.
+    oneOf:
+      - $ref: './ServiceSettingSource.yaml'
+      - type: 'null'
+  applied:
+    description: |
+      Whether the running service uses what is stored. `true` when it uses the stored value, or
+      when nothing is stored and it uses no stored value. `false` when a stored value was not taken
+      over yet, when the service ignores it because it has another form than the type allows, or
+      when a value was reset and the service still uses it. `null` when the service cannot be
+      reached.
+    oneOf:
+      - type: boolean
+      - type: 'null'

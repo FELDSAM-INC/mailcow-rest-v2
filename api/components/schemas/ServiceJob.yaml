@@ -1,0 +1,48 @@
+type: object
+description: |
+  One job of a service, run by its process manager: at start, after a change of the settings, when
+  asked to run now, and again after a delay that depends on how the last run ended.
+required: [name, state, runs, lastStartedAt, lastEndedAt, lastExitCode, nextRunAt]
+properties:
+  name:
+    type: string
+    description: Name of the job.
+    examples: [acme]
+  state:
+    type: string
+    description: |
+      `running`: it runs now. `waiting`: its next run is scheduled (`nextRunAt`). `idle`: no run is
+      scheduled; it runs when asked or when the settings change.
+    enum: [running, waiting, idle]
+  runs:
+    type: integer
+    minimum: 0
+    description: Number of runs since the process manager started.
+  lastStartedAt:
+    description: When the last run started, `null` before the first run.
+    oneOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+  lastEndedAt:
+    description: When the last finished run ended, `null` before the first run ended.
+    oneOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+  lastExitCode:
+    description: |
+      Exit code of the last finished run, `null` before the first run ended. For the job `acme`:
+      `0` the certificates were checked and are in place, `3` no name points to this server,
+      `4` nothing to do (certificates are skipped), every other code a failure that the ACME log
+      explains (`GET /logs/acme`).
+    oneOf:
+      - type: integer
+      - type: 'null'
+  nextRunAt:
+    description: When the next run is due, `null` while running and when no run is scheduled.
+    oneOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+additionalProperties: false

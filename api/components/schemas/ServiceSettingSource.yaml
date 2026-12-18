@@ -1,0 +1,9 @@
+type: string
+description: |
+  Where the value of a setting comes from.
+  - `interface`: stored for this service through an interface (table `service_settings`): this
+    API, the legacy interface or `/api/v1`. It overrides `mailcow.conf` until it is reset.
+  - `mailcowConf`: the environment of the container, which is `mailcow.conf`.
+  - `global`: stored for all services (scope `global` of `service_settings`). No interface sets it;
+    it overrides `mailcow.conf` and is overridden by `interface`.
+enum: [interface, mailcowConf, global]

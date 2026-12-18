@@ -1,0 +1,23 @@
+description: |
+  The jobs were not started. Possible types:
+  - `/api/v2/problems/service-container-unreachable`: the service's process manager did not answer
+    (extensions `service` and `container`). Its container is not running, or the installation's
+    container service does not offer the process manager yet.
+  - `about:blank`: this installation does not offer service settings; they need mailcow 2026-12
+    (see `detail`).
+content:
+  application/problem+json:
+    schema:
+      anyOf:
+        - $ref: '../schemas/ServiceContainerProblem.yaml'
+        - $ref: '../schemas/Problem.yaml'
+    examples:
+      unreachable:
+        value:
+          type: /api/v2/problems/service-container-unreachable
+          title: Service container unreachable
+          status: 409
+          detail: The process manager of acme did not answer.
+          requestId: 4bf92f3577b34da6a3ce929d0e0e4736
+          service: acme
+          container: acme-mailcow

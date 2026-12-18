@@ -29,6 +29,13 @@ properties:
       `false` when the operator disabled license verification (server setting
       `RESTV2_LICENSE_VERIFICATION`, enabled by default as upstream). The license operations then
       answer `/api/v2/problems/feature-disabled`.
+  serviceSettings:
+    type: boolean
+    description: |
+      Whether this installation offers service settings (feature 015): `true` on mailcow 2026-12
+      and newer, which has the table `service_settings`. While `false`, the operations under
+      `/settings/services` and `GET /acme-certificate-authorities` answer `409`; clients hide the
+      function. Which services publish settings says `GET /settings/services`.
   rspamdWebInterfaceUrl:
     type: string
     format: uri-reference

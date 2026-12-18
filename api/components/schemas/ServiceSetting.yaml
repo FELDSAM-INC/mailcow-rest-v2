@@ -1,0 +1,29 @@
+description: |
+  One setting of a service. `type` is one of mailcow's nine setting types and decides the form of
+  `value`, the members that describe the input, and the rules of a change (`ServiceSettingsPatch`).
+  A client can build its form from this description alone: a switch for `bool`, a list of names
+  for `hosts`, single-line inputs for `url`, `email` and `text`, a selection from `choices` for
+  `choice`, a write-only input for `secret`, a multi-line input for `pem`, and for `credentials`
+  one write-only input per field of the entry that the selecting setting names (`fieldSets`).
+oneOf:
+  - $ref: './ServiceSettingBool.yaml'
+  - $ref: './ServiceSettingHosts.yaml'
+  - $ref: './ServiceSettingUrl.yaml'
+  - $ref: './ServiceSettingEmail.yaml'
+  - $ref: './ServiceSettingText.yaml'
+  - $ref: './ServiceSettingChoice.yaml'
+  - $ref: './ServiceSettingSecret.yaml'
+  - $ref: './ServiceSettingPem.yaml'
+  - $ref: './ServiceSettingCredentials.yaml'
+discriminator:
+  propertyName: type
+  mapping:
+    bool: './ServiceSettingBool.yaml'
+    hosts: './ServiceSettingHosts.yaml'
+    url: './ServiceSettingUrl.yaml'
+    email: './ServiceSettingEmail.yaml'
+    text: './ServiceSettingText.yaml'
+    choice: './ServiceSettingChoice.yaml'
+    secret: './ServiceSettingSecret.yaml'
+    pem: './ServiceSettingPem.yaml'
+    credentials: './ServiceSettingCredentials.yaml'

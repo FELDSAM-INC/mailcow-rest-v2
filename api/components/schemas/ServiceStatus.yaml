@@ -1,0 +1,80 @@
+type: object
+description: |
+  What the process manager of a service (`mailcow-pm`, the first process of its container) reports
+  when asked, with the service's own status. It carries no version tag, no secret and no value of
+  a setting. Asked on every request; nothing is cached.
+required:
+  - service
+  - containerName
+  - reachable
+  - collectedAt
+  - startedAt
+  - ready
+  - settingsLoadedAt
+  - settingsError
+  - jobs
+  - statusError
+  - acme
+properties:
+  service:
+    type: string
+    description: Name of the service.
+    examples: [acme]
+  containerName:
+    type: string
+    description: Compose service name of its container.
+    examples: [acme-mailcow]
+  reachable:
+    type: boolean
+    description: |
+      Whether the process manager answered. While `false`, every member below is `null` and
+      `jobs` is empty.
+  collectedAt:
+    type: string
+    format: date-time
+    description: When this API asked the service, in UTC.
+  startedAt:
+    description: When the process manager started, which is when the container started.
+    oneOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+  ready:
+    description: Whether the service loaded its settings at least once; its jobs run only then.
+    oneOf:
+      - type: boolean
+      - type: 'null'
+  settingsLoadedAt:
+    description: When the service last read its settings, `null` when it never did.
+    oneOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+  settingsError:
+    description: |
+      Why the service could not read its settings, or which stored values it ignores because they
+      have another form than their type allows (it names the settings, never a value). `null`
+      when there is nothing to report. English, from the service.
+    oneOf:
+      - type: string
+      - type: 'null'
+  jobs:
+    type: array
+    description: The jobs of the service, by name.
+    items:
+      $ref: './ServiceJob.yaml'
+  statusError:
+    description: |
+      Why the service's own status is missing although the process manager answered, for example
+      because its status command timed out. `null` otherwise. English, from the service.
+    oneOf:
+      - type: string
+      - type: 'null'
+  acme:
+    description: |
+      The status of the ACME service. Present for the service `acme` when it reported one, `null`
+      for every other service and whenever the status is missing.
+    oneOf:
+      - $ref: './AcmeStatus.yaml'
+      - type: 'null'
+additionalProperties: false

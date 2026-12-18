@@ -1,0 +1,37 @@
+get:
+  operationId: listSettingsServices
+  tags: [Service settings]
+  summary: List the services that publish settings
+  description: |
+    Lists the services whose containers publish the settings they take from the interface (legacy
+    "Services"; today only `acme`). A service is listed from what its container wrote to mailcow's
+    shared store at its start and every hour (Redis hash `PM_SERVICES`), so it stays listed while
+    its container is stopped. `q` searches the name. Administrators only, by session or by an
+    administrator's key, read-only keys included.
+
+    Needs mailcow 2026-12. An installation without service settings answers `409`;
+    `GET /capabilities/settings` reports it beforehand (`serviceSettings`).
+  security:
+    - sessionCookie: []
+    - apiKeyAuth: []
+  parameters:
+    - $ref: '../../components/parameters/Limit.yaml'
+    - $ref: '../../components/parameters/Offset.yaml'
+    - $ref: '../../components/parameters/SettingsServiceSort.yaml'
+    - $ref: '../../components/parameters/Order.yaml'
+    - $ref: '../../components/parameters/Search.yaml'
+  responses:
+    '200':
+      $ref: '../../components/responses/SettingsServiceListResponse.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '409':
+      $ref: '../../components/responses/ServiceSettingsNotSupported.yaml'
+    '422':
+      $ref: '../../components/responses/ValidationFailed.yaml'
+    '500':
+      $ref: '../../components/responses/InternalError.yaml'
+    '503':
+      $ref: '../../components/responses/SettingsTemporaryFailure.yaml'

@@ -135,6 +135,16 @@ description: |
     bytes` for scripts and with `stored: true` for names whose HTML-encoded form exceeds 255;
     `mutuallyExclusive` (param `with`) for `password` with `generatePassword`; `tooMany` (param `max`,
     the bulk limit) for bulk targets.
+  - Service settings (feature 015): `unknownField` for a setting the service does not publish;
+    `invalidType` (param `expected`) for a value whose JSON type does not fit the setting's type;
+    `invalidFormat` also uses `format: serviceHostName` (a host name, `*.name` or `name.*`),
+    `httpsUrl` (an absolute `https` URL), `email`, `serviceText`, `serviceSecret`,
+    `pemCertificates`, `credentialName`, `credentialValue`, `credentialText` and `singleLine`;
+    `notInList` (param `allowed`) for a `choice` value and for a credential name that is not a
+    field of the selected entry; `tooLong` (param `max`) and `tooMany` (param `max: 50`);
+    `duplicate` (param `duplicateOf`) for a credential name sent twice; `conflictsWith` (param
+    `field`) for access data sent while its selecting setting is reset; `required` on `values`
+    when it is missing or empty. None of them echoes a sent value.
 enum:
   - required
   - invalidType

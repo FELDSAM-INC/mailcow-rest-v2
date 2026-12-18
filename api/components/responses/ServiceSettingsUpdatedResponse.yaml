@@ -1,0 +1,28 @@
+description: |
+  The values were stored. `data` is the representation read afterwards; `meta.reloaded` says
+  whether the service took the change over.
+headers:
+  ETag:
+    description: Version tag (strong ETag) of the values stored for the service, equal to `data.etag`.
+    required: true
+    schema:
+      type: string
+content:
+  application/json:
+    schema:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '../schemas/ServiceSettings.yaml'
+        meta:
+          type: object
+          required: [reloaded]
+          properties:
+            reloaded:
+              type: boolean
+              description: |
+                `true` when the service's process manager confirmed that it read its settings
+                again. `false` when it did not answer: the values are stored and apply when the
+                service starts or reloads next.
+          additionalProperties: false

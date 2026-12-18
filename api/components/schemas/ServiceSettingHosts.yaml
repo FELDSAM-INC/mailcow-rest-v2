@@ -1,0 +1,18 @@
+description: |
+  A setting of the type `hosts`: host names, stored joined with commas. A name is a host name, a
+  wildcard name (`*.example.org`) or `name.*`, which stands for the name in every mail domain.
+allOf:
+  - $ref: './ServiceSettingCommon.yaml'
+  - type: object
+    required: [type, value]
+    properties:
+      type:
+        const: hosts
+      value:
+        description: The names, `null` when no value is known.
+        oneOf:
+          - type: array
+            items:
+              type: string
+          - type: 'null'
+        examples: [['smtp.example.org', 'imap.*']]

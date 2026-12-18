@@ -1,0 +1,16 @@
+description: |
+  mailcow's container service did not answer within its timeout (60 seconds by default,
+  `DOCKER_TIMEOUT`) (type `/api/v2/problems/outcome-unknown`, extension `step: jobRun`). The jobs
+  may or may not have been started: read the status of the service. The audit record says the
+  same.
+headers:
+  Audit-Recorded:
+    description: Sent with the value `false` only when the audit record could not be written.
+    required: false
+    schema:
+      type: string
+      enum: ["false"]
+content:
+  application/problem+json:
+    schema:
+      $ref: '../schemas/ServiceOutcomeUnknownProblem.yaml'

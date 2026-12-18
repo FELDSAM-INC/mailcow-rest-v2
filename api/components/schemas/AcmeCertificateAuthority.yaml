@@ -1,0 +1,44 @@
+type: object
+description: |
+  A certificate authority mailcow ships for the ACME service (one file of its `AcmeProviders`
+  directory). Choosing it means storing its directory as the setting `DIRECTORY_URL`, or an empty
+  `DIRECTORY_URL` for the default authority, and `LE_STAGING` off.
+required: [id, name, directoryUrl, externalAccountBinding, test, websiteUrl, isDefault]
+properties:
+  id:
+    type: string
+    pattern: '^[a-z0-9][a-z0-9-]{0,63}$'
+    description: Identifier, the name of its file. Never `custom`.
+    examples: [letsencrypt]
+  name:
+    type: string
+    maxLength: 64
+    description: Name to show. Not translated.
+    examples: ["Let's Encrypt"]
+  directoryUrl:
+    type: string
+    format: uri
+    description: The `https` URL of its ACME directory.
+    examples: ['https://acme-v02.api.letsencrypt.org/directory']
+  externalAccountBinding:
+    type: string
+    description: |
+      Whether the authority takes the key ID and HMAC key of external account binding
+      (`ACME_EAB_KID`, `ACME_EAB_HMAC_KEY`): `none` (do not ask), `optional` or `required`.
+    enum: [none, optional, required]
+  test:
+    type: boolean
+    description: Whether it issues test certificates that clients do not trust; warn about it.
+  websiteUrl:
+    description: An `https` link for the authority, for example where to get the binding keys.
+    oneOf:
+      - type: string
+        format: uri
+      - type: 'null'
+    examples: ['https://letsencrypt.org']
+  isDefault:
+    type: boolean
+    description: |
+      `true` for the authority the service uses while `DIRECTORY_URL` is empty (`letsencrypt`).
+      Offer it first.
+additionalProperties: false

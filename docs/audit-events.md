@@ -2744,3 +2744,32 @@ Feature 014. Regenerates a legacy API key. Key values are never recorded.
 | `problemType` | string | See "Refusal records". | on failure |
 | `status` | integer | See "Refusal records". | on failure |
 | `errors` | object | See "Refusal records". | on `422` failures |
+
+## serviceSettingsUpdate
+
+Feature 015. Written for every change of the settings of a service
+(`PATCH /settings/services/{service}`) and every refusal. The target is
+`{type: service, id: <service>}`. Values are never recorded, also not those of settings that are
+not secret. A request that changes no stored value writes no record.
+
+| Key | Type | Meaning | Present |
+|---|---|---|---|
+| `changed` | array of strings | Names of the settings whose stored value was set or replaced. | on success |
+| `reset` | array of strings | Names of the settings whose stored value was removed, so that `mailcow.conf` applies again. | on success |
+| `problemType` | string | See "Refusal records". | on failure |
+| `status` | integer | See "Refusal records". | on failure |
+| `errors` | object | See "Refusal records". The violations name settings and rules, never a sent value. | on `422` failures |
+
+## serviceJobRun
+
+Feature 015. Written for every request to run the jobs of a service now
+(`POST /settings/services/{service}/job-runs`) and every refusal. The target is
+`{type: service, id: <service>}`.
+
+| Key | Type | Meaning | Present |
+|---|---|---|---|
+| `serviceMessage` | string | The process manager's or the container service's message. | on `failureReason: serviceFailure` |
+| `step` | string | `jobRun`. | on `failureReason: outcomeUnknown` |
+| `problemType` | string | See "Refusal records". | on failure |
+| `status` | integer | See "Refusal records". | on failure |
+| `errors` | object | See "Refusal records". | on `422` failures |

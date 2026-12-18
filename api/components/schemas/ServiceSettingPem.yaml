@@ -1,0 +1,13 @@
+description: "A setting of the type `pem`: one to ten certificates in PEM form and nothing else, never a key."
+allOf:
+  - $ref: './ServiceSettingCommon.yaml'
+  - type: object
+    required: [type, value]
+    properties:
+      type:
+        const: pem
+      value:
+        description: "The certificates, separated by line feeds, an empty string when it is set to nothing, `null` when no value is known."
+        oneOf:
+          - type: string
+          - type: 'null'

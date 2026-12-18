@@ -1,0 +1,17 @@
+description: The settings of the service.
+headers:
+  ETag:
+    description: |
+      Version tag (strong ETag) of the values stored for the service, equal to `data.etag`. It does
+      not change with what the service reports. Send it in `If-Match` when changing the settings.
+    required: true
+    schema:
+      type: string
+content:
+  application/json:
+    schema:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '../schemas/ServiceSettings.yaml'

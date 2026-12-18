@@ -1,0 +1,13 @@
+description: "A setting of the type `text`: up to 256 letters, digits and `. _ ~ : + / = -`, without spaces."
+allOf:
+  - $ref: './ServiceSettingCommon.yaml'
+  - type: object
+    required: [type, value]
+    properties:
+      type:
+        const: text
+      value:
+        description: "The text, `null` when no value is known."
+        oneOf:
+          - type: string
+          - type: 'null'

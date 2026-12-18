@@ -1,0 +1,25 @@
+type: object
+description: |
+  One certificate folder of the ACME service: the server certificate, or with `ENABLE_SSL_SNI` the
+  certificate of one mail domain.
+required: [name, domains, server, certificates]
+properties:
+  name:
+    type: string
+    description: Name of the folder, which is the first name of its certificate.
+    examples: [mail.example.org]
+  domains:
+    type: array
+    description: The names the certificate was requested for.
+    items:
+      type: string
+    examples: [['mail.example.org', 'autodiscover.example.org', 'autoconfig.example.org']]
+  server:
+    type: boolean
+    description: Whether this is the certificate the server's services present.
+  certificates:
+    type: array
+    description: The certificates of the folder; today at most one. Empty when it cannot be read.
+    items:
+      $ref: './AcmeCertificate.yaml'
+additionalProperties: false

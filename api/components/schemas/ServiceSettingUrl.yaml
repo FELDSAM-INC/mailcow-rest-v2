@@ -1,0 +1,13 @@
+description: "A setting of the type `url`: an absolute `https` URL, or an empty string."
+allOf:
+  - $ref: './ServiceSettingCommon.yaml'
+  - type: object
+    required: [type, value]
+    properties:
+      type:
+        const: url
+      value:
+        description: "The URL, an empty string when it is set to nothing, `null` when no value is known."
+        oneOf:
+          - type: string
+          - type: 'null'

@@ -1,0 +1,28 @@
+type: object
+description: |
+  A service whose container publishes the settings it takes from the interface (Redis hash
+  `PM_SERVICES`, written by mailcow's process manager `mailcow-pm` in the container). Today only
+  `acme` publishes settings.
+required: [name, containerName, settingCount, publishedAt]
+properties:
+  name:
+    type: string
+    pattern: '^[a-z0-9][a-z0-9-]{0,31}$'
+    description: Name of the service. Identifies it in every operation.
+    examples: [acme]
+  containerName:
+    type: string
+    description: Compose service name of its container, as the container operations use it.
+    examples: [acme-mailcow]
+  settingCount:
+    type: integer
+    minimum: 0
+    description: Number of settings the service publishes that this API can show and change.
+    examples: [16]
+  publishedAt:
+    description: When the container last published its settings, `null` when it did not say.
+    oneOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+additionalProperties: false

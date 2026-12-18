@@ -179,3 +179,5 @@ enum:
 - legacyApiKeyUpdate
 - legacyApiKeyDeletion
 - legacyApiKeyRegeneration
+- serviceSettingsUpdate
+- serviceJobRun

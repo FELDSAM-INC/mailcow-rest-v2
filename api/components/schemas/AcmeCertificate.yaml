@@ -1,0 +1,37 @@
+type: object
+description: A certificate of a certificate folder.
+required: [keyType, notAfter, renewAt, issuer, acmeServerUrl]
+properties:
+  keyType:
+    type: string
+    description: Type of its key.
+    enum: [rsa, ecdsa]
+  notAfter:
+    description: End of its validity.
+    oneOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+  renewAt:
+    description: |
+      From when the service renews it: a third of its lifetime before the end, at most 30 days
+      before.
+    oneOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+  issuer:
+    description: Distinguished name of its issuer.
+    oneOf:
+      - type: string
+      - type: 'null'
+    examples: ["C=US, O=Let's Encrypt, CN=E7"]
+  acmeServerUrl:
+    description: |
+      Directory of the authority it was requested from, `null` when that was not recorded. When
+      it differs from the status's `acmeServerUrl`, the certificate comes from another authority
+      and is replaced at the next check.
+    oneOf:
+      - type: string
+      - type: 'null'
+additionalProperties: false

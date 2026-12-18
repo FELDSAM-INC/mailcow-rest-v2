@@ -266,6 +266,13 @@ tags:
     description: The Rspamd and Sieve examples mailcow ships (feature 013).
   - name: Server settings
     description: The settings capabilities and the CORS settings of the legacy API (feature 013).
+  - name: Service settings
+    description: |
+      The settings that mailcow's service containers publish and take from the interface instead of
+      `mailcow.conf`, the status and the jobs of such a service, and the certificate authorities of
+      the ACME page (feature 015). Today only the ACME service publishes settings. Administrators
+      only. Needs mailcow 2026-12: on older installations the operations answer `409`, and
+      `GET /capabilities/settings` says so beforehand (`serviceSettings`).
   - name: Mass mail
     description: Recipient previews and background mass mail jobs delivered into the mailboxes (feature 013).
   - name: License
@@ -742,6 +749,16 @@ paths:
     $ref: './modules/settings-global-filters/_index.yaml#/~1settings~1global-sieve-filters'
   /settings/global-sieve-filters/{filterId}:
     $ref: './modules/settings-global-filters/_index.yaml#/~1settings~1global-sieve-filters~1{filterId}'
+  /settings/services:
+    $ref: './modules/service-settings/_index.yaml#/~1settings~1services'
+  /settings/services/{service}:
+    $ref: './modules/service-settings/_index.yaml#/~1settings~1services~1{service}'
+  /settings/services/{service}/status:
+    $ref: './modules/service-settings/_index.yaml#/~1settings~1services~1{service}~1status'
+  /settings/services/{service}/job-runs:
+    $ref: './modules/service-settings/_index.yaml#/~1settings~1services~1{service}~1job-runs'
+  /acme-certificate-authorities:
+    $ref: './modules/service-settings/_index.yaml#/~1acme-certificate-authorities'
   /presets/{presetKind}:
     $ref: './modules/presets/_index.yaml#/~1presets~1{presetKind}'
   /mass-mail-jobs:

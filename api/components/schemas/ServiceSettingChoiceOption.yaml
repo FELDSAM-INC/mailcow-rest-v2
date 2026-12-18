@@ -1,0 +1,18 @@
+type: object
+description: One value of a `choice` setting.
+required: [value, label]
+properties:
+  value:
+    type: string
+    pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$'
+    description: The value to send and store.
+    examples: [dns_cf]
+  label:
+    description: |
+      The name the service publishes for the value, on one line and at most 64 characters, `null`
+      when it publishes none. Not translated.
+    oneOf:
+      - type: string
+      - type: 'null'
+    examples: [CloudFlare]
+additionalProperties: false

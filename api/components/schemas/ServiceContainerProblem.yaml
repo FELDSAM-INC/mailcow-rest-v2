@@ -1,0 +1,16 @@
+description: |
+  Problem of type `/api/v2/problems/service-container-unreachable` (status `409`): the process
+  manager of a service did not answer. `service` names the service and `container` its container.
+allOf:
+  - $ref: './Problem.yaml'
+  - type: object
+    required: [service, container]
+    properties:
+      service:
+        type: string
+        description: Name of the service.
+        examples: [acme]
+      container:
+        type: string
+        description: Compose service name of its container.
+        examples: [acme-mailcow]

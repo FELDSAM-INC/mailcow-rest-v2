@@ -1,0 +1,39 @@
+parameters:
+  - $ref: '../../components/parameters/ServiceName.yaml'
+post:
+  operationId: runServiceJobs
+  tags: [Service settings]
+  summary: Run the jobs of a service now
+  description: |
+    Asks the service's process manager to run all its jobs now (legacy "Check now"; for `acme`:
+    check and renew the certificates). A job that is waiting starts at once, and a job that is
+    running runs again right after it ends. The response comes once the process manager accepted
+    the request; the run continues in the background and shows in the status
+    (`GET /settings/services/{service}/status`). The request takes no body.
+
+    When the process manager does not answer, the request is refused with
+    `service-container-unreachable` and nothing was started. Needs an administrator session or a
+    read-write key owned by an administrator. Audited, also when refused; when the audit log cannot
+    be written before the request is sent, it is refused with `temporary-failure`. A service that
+    publishes no settings answers `404`. Needs mailcow 2026-12 (`409` otherwise).
+  security:
+    - sessionCookie: []
+      csrfToken: []
+    - apiKeyAuth: []
+  responses:
+    '200':
+      $ref: '../../components/responses/ServiceJobRunResponse.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+    '409':
+      $ref: '../../components/responses/ServiceJobRunConflict.yaml'
+    '500':
+      $ref: '../../components/responses/InternalError.yaml'
+    '503':
+      $ref: '../../components/responses/MonitoringTemporaryFailure.yaml'
+    '504':
+      $ref: '../../components/responses/ServiceOutcomeUnknown.yaml'

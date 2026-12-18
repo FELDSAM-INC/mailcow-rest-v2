@@ -1,0 +1,38 @@
+type: object
+description: |
+  TLSA data of the server certificate, for DANE. The service keeps one key of each type, so that
+  the record of the other key can be published before the key type is switched. Clients warn
+  before a switch to a key type whose record is not among `records` while records are published:
+  senders that verify DANE would stop delivering.
+required: [host, records, keys]
+properties:
+  host:
+    type: string
+    description: The host name whose records were read (`_25._tcp.<host>`).
+    examples: [mail.example.org]
+  records:
+    type: array
+    description: |
+      The TLSA records published now, as the service's resolver answers, each as
+      `<usage> <selector> <matching type> <data>` with the data in lower-case hexadecimal digits.
+      Empty when none is published or the lookup failed.
+    items:
+      type: string
+    examples: [['3 1 1 0d6fce3320315023ff499a3f3de1362d9a1f4c2d9a5a2a1d1f2cbb8d9e5b3a41']]
+  keys:
+    type: object
+    description: The record (`3 1 1 <SHA-256 of the public key>`) of each key of the server certificate.
+    required: [rsa, ecdsa]
+    properties:
+      rsa:
+        description: Record of the RSA key, `null` when there is no such key.
+        oneOf:
+          - type: string
+          - type: 'null'
+      ecdsa:
+        description: Record of the ECDSA key, `null` when there is no such key.
+        oneOf:
+          - type: string
+          - type: 'null'
+    additionalProperties: false
+additionalProperties: false

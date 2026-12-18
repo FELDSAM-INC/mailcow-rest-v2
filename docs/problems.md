@@ -1084,6 +1084,21 @@ started is `outcome-unknown`.
 - **Client action**: Hide these functions (the self-service capabilities report
   `groupware.enabled: false`).
 
+## service-container-unreachable
+
+- **Type**: `/api/v2/problems/service-container-unreachable`
+- **Status**: 409
+- **Meaning**: Feature 015 (mailcow 2026-12). The jobs of a service were to be run now
+  (`POST /api/v2/settings/services/{service}/job-runs`), but the service's process manager did not
+  answer: its container is not running, or the installation's container service does not offer the
+  process manager yet. Nothing was started. Reading and changing the settings of the service does
+  not need the process manager: the reads report `reachable: false`, and a change is stored and
+  reports `meta.reloaded: false`.
+- **Extension members**: `service`, the name of the service (`acme`); `container`, its container
+  (`acme-mailcow`).
+- **Client action**: Show the service as unreachable. Let the administrator start the named
+  container (`POST /api/v2/containers/{containerName}/start`) and try again.
+
 ## Feature 005 use of shared types
 
 - `permission-flag-required` refuses a self-service change that needs a flag the caller lacks: a
@@ -1107,3 +1122,19 @@ started is `outcome-unknown`.
   more than 10 reset requests, token checks or completions per client address in 15 minutes.
 - An outdated `If-Match` on a self-service resource answers `412` (`about:blank`); in the bulk TLS
   change the item's outcome is `outdated`.
+
+## Feature 015 use of shared types
+
+- An installation without service settings (mailcow 2026-11, no table `service_settings`) answers
+  every operation under `/api/v2/settings/services` and `GET /api/v2/acme-certificate-authorities`
+  with `409` (`about:blank`, `detail`: "Service settings require mailcow 2026-12."), like the
+  operations that need mailcow 2026-11 do on older installations.
+  `GET /api/v2/capabilities/settings` reports it beforehand (`serviceSettings: false`).
+- A service that publishes no settings answers `404` (`about:blank`).
+- `temporary-failure` (status 503) answers when mailcow's shared store (Redis) cannot be read
+  (`dependency: sharedStore`), and for a job run also when the container service cannot be reached
+  or the audit log cannot be written before the request is sent. Nothing was changed.
+- `outcome-unknown` (status 504) answers a job run that the container service did not confirm
+  within its timeout, with `step: jobRun`. Read the status of the service.
+- `validation-failed` names every bad entry of a settings change under `values.<NAME>`; its
+  violations never carry a sent value.

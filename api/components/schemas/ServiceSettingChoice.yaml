@@ -1,0 +1,24 @@
+description: |
+  A setting of the type `choice`: one of the listed values. The service lists them itself or
+  publishes the list they come from (for `acme`, the DNS APIs of acme.sh).
+allOf:
+  - $ref: './ServiceSettingCommon.yaml'
+  - type: object
+    required: [type, value, choices]
+    properties:
+      type:
+        const: choice
+      value:
+        description: |
+          The chosen value, `null` when no value is known. A value from `mailcow.conf` need not be
+          among `choices`.
+        oneOf:
+          - type: string
+          - type: 'null'
+      choices:
+        type: array
+        description: |
+          The values a change may set, in the order the service lists them. Empty when nothing
+          lists them; the setting can then only be reset.
+        items:
+          $ref: './ServiceSettingChoiceOption.yaml'

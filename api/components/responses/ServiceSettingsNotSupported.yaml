@@ -1,0 +1,17 @@
+description: |
+  This installation does not offer service settings (type `about:blank`, see `detail`): they need
+  mailcow 2026-12, which brings the table `service_settings`. Nothing was read or changed.
+  `GET /capabilities/settings` reports it beforehand (`serviceSettings: false`); clients hide the
+  function then.
+content:
+  application/problem+json:
+    schema:
+      $ref: '../schemas/Problem.yaml'
+    examples:
+      notSupported:
+        value:
+          type: about:blank
+          title: Conflict
+          status: 409
+          detail: Service settings require mailcow 2026-12.
+          requestId: 4bf92f3577b34da6a3ce929d0e0e4736

@@ -1,0 +1,69 @@
+type: object
+description: |
+  What the ACME service reports about its certificates (its status command, read on every
+  request): the certificate folders, the host name, the authority in use, the key type, the TLSA
+  data for DANE, the CA certificates in use and the names of the DNS access data.
+required:
+  - hostname
+  - skipLetsEncrypt
+  - acmeServerUrl
+  - keyType
+  - certificates
+  - tlsa
+  - caCertificates
+  - dnsCredentials
+properties:
+  hostname:
+    type: string
+    description: The server's host name (`MAILCOW_HOSTNAME`), always the first name of the server certificate.
+    examples: [mail.example.org]
+  skipLetsEncrypt:
+    type: boolean
+    description: |
+      `true` when `SKIP_LETS_ENCRYPT=y` is set in `mailcow.conf`: the service requests no
+      certificates, whatever the settings say.
+  acmeServerUrl:
+    type: string
+    description: |
+      Directory of the certificate authority in use: Let's Encrypt's staging directory with
+      `LE_STAGING`, else `DIRECTORY_URL`, else Let's Encrypt.
+    examples: ['https://acme-v02.api.letsencrypt.org/directory']
+  keyType:
+    type: string
+    description: |
+      The key type of new certificates: `ACME_KEY_TYPE` when set, else the type of the current
+      server certificate. Clients show it while the setting `ACME_KEY_TYPE` has no value.
+    enum: [rsa, ecdsa]
+  certificates:
+    type: array
+    description: One entry per certificate folder that holds a certificate, by folder name.
+    items:
+      $ref: './AcmeCertificateFolder.yaml'
+  tlsa:
+    $ref: './AcmeTlsaStatus.yaml'
+  caCertificates:
+    type: array
+    description: |
+      The CA certificates the service trusts for an ACME service of one's own: those of the
+      setting `ACME_CA_CERT`, else those of `data/conf/acme/ca.pem`.
+    items:
+      $ref: './AcmeCaCertificate.yaml'
+  dnsCredentials:
+    type: object
+    description: |
+      Names of the DNS access data the service has, never a value. Access data from the interface
+      wins: the file is not read while the interface holds any.
+    required: [file, interface]
+    properties:
+      file:
+        type: array
+        description: Names set in `data/conf/acme/dns-01.conf`.
+        items:
+          type: string
+      interface:
+        type: array
+        description: Names the running service uses from the setting `ACME_DNS_CREDENTIALS`.
+        items:
+          type: string
+    additionalProperties: false
+additionalProperties: false

@@ -590,7 +590,28 @@
                 "02112026_1600",
                 "16122026_1435"
             ]
+        },
+        "015-mailcow-2026-12": {
+            "operations": [
+                "listSettingsServices",
+                "getServiceSettings",
+                "updateServiceSettings",
+                "getServiceStatus",
+                "runServiceJobs",
+                "listAcmeCertificateAuthorities"
+            ],
+            "problemTypes": [],
+            "schemaVersions": [
+                "16122026_1435"
+            ]
         }
     },
-    "pendingOperations": []
+    "pendingOperations": [
+        "listSettingsServices",
+        "getServiceSettings",
+        "updateServiceSettings",
+        "getServiceStatus",
+        "runServiceJobs",
+        "listAcmeCertificateAuthorities"
+    ]
 }

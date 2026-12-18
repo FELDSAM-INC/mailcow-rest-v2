@@ -1,0 +1,9 @@
+description: The status of the service and its jobs.
+content:
+  application/json:
+    schema:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '../schemas/ServiceStatus.yaml'

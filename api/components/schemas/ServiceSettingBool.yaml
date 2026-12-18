@@ -1,0 +1,15 @@
+description: A setting of the type `bool`, stored as `y` or `n`.
+allOf:
+  - $ref: './ServiceSettingCommon.yaml'
+  - type: object
+    required: [type, value]
+    properties:
+      type:
+        const: bool
+      value:
+        description: |
+          `true` for `y` or `yes` in any letter case, `false` for every other value, `null` when no
+          value is known.
+        oneOf:
+          - type: boolean
+          - type: 'null'

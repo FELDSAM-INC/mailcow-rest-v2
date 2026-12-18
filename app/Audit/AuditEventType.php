@@ -7,6 +7,10 @@ namespace App\Audit;
  */
 enum AuditEventType: string
 {
+    /** Feature 015: settings and jobs of a service container; never a value of a setting. */
+    case ServiceSettingsUpdate = 'serviceSettingsUpdate';
+    case ServiceJobRun = 'serviceJobRun';
+
     case SyncQueueSettingsUpdate = 'syncQueueSettingsUpdate';
     case LegacyApiKeyCreation = 'legacyApiKeyCreation';
     case LegacyApiKeyUpdate = 'legacyApiKeyUpdate';
@@ -276,6 +280,8 @@ enum AuditEventType: string
     public function detailKeys(): array
     {
         return match ($this) {
+            self::ServiceSettingsUpdate => ['changed', 'reset', ...self::REFUSAL],
+            self::ServiceJobRun => ['serviceMessage', 'step', ...self::REFUSAL],
             self::LegacyApiKeyCreation, self::LegacyApiKeyUpdate, self::LegacyApiKeyDeletion, self::LegacyApiKeyRegeneration => ['fields', ...self::REFUSAL],
             self::SyncSourceCreation, self::SyncSourceUpdate, self::SyncQueueSettingsUpdate => ['fields', ...self::REFUSAL],
             self::SyncSourceDeletion => [...self::REFUSAL],

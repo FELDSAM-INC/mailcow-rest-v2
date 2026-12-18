@@ -40,6 +40,28 @@ class HttpCountryLookupTest extends TestCase
             && $request->header('User-Agent') === ['Moocow']);
     }
 
+    /**
+     * Legacy's request follows no redirect. Neither does this one: an answer in place of the
+     * lookup service must not be able to send the API to an address of its choice.
+     */
+    public function test_a_redirect_from_the_lookup_service_is_not_followed(): void
+    {
+        config(['restv2.country_lookup_url' => self::URL]);
+        $sent = [];
+        Http::fake(function (Request $request, array $options) use (&$sent) {
+            $sent[$request->url()] = $options;
+
+            return $request->url() === self::URL.'198.51.100.1'
+                ? Http::response('', 302, ['Location' => 'http://rspamd:11334/stat'])
+                : Http::response(['shortcountry' => 'CZ']);
+        });
+
+        $this->assertSame([], (new HttpCountryLookup)->lookup(['198.51.100.1'], 1500));
+
+        $this->assertSame([self::URL.'198.51.100.1'], array_keys($sent));
+        $this->assertFalse($sent[self::URL.'198.51.100.1']['allow_redirects']);
+    }
+
     public function test_no_addresses_send_nothing(): void
     {
         Http::fake();

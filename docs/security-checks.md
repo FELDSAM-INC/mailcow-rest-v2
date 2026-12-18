@@ -319,17 +319,20 @@ hand-written value, never a password set through mailcow or this API, which stor
 bcrypt hashes. A second factor, where active, still stood in the way. The classic interface keeps
 the loose comparison; replace such stored values with a hash.
 
-## Address echo request of the DNS check
+## Address lookups over plain HTTP
 
-The DNS check learns the server's public addresses from mailcow's echo service, over plain HTTP as
-mailcow asks it (`http://ip4.mailcow.email`, `http://ip6.mailcow.email`, or the URLs set with
-`RESTV2_IP_ECHO_URL_IPV4` and `RESTV2_IP_ECHO_URL_IPV6`). Up to version 1.1.1 the request followed
-redirects. Whoever answered in place of the echo service, on the network path or at a configured
-URL, could therefore send the API's request to an address of their choice, including a service
-that only the mailcow network reaches, and have an address-shaped answer taken as the server's
-address. The request no longer follows redirects, as legacy's does not; only the body of the
-first answer is read, and only when it is one IP address of the asked family. Set
-`RESTV2_PUBLIC_IPV4` and `RESTV2_PUBLIC_IPV6` to avoid the request altogether.
+Two functions ask mailcow's services for the server's public addresses over plain HTTP, as mailcow
+asks them: the DNS check (`http://ip4.mailcow.email`, `http://ip6.mailcow.email`, or the URLs set
+with `RESTV2_IP_ECHO_URL_IPV4` and `RESTV2_IP_ECHO_URL_IPV6`) and the host's public addresses in
+System & Containers (`http://ipv4.mailcow.email`, `http://ipv6.mailcow.email`, or
+`RESTV2_IP_CHECK_IPV4_URL` and `RESTV2_IP_CHECK_IPV6_URL`). Up to version 1.1.1 these requests
+followed redirects. Whoever answered in place of such a service, on the network path or at a
+configured URL, could therefore send the API's request to an address of their choice, including a
+service that only the mailcow network reaches, and have an address-shaped answer taken as the
+server's address. The requests no longer follow redirects, as legacy's do not; only the body of
+the first answer is read, and only when it is one IP address of the asked family. The country
+lookup for sign-in records (`RESTV2_COUNTRY_LOOKUP_URL`, HTTPS) follows none either. Set
+`RESTV2_PUBLIC_IPV4` and `RESTV2_PUBLIC_IPV6` to avoid the DNS check's request altogether.
 
 ## Internal service trust boundary
 
@@ -406,6 +409,35 @@ locking reads retain the active domain assignment and any alias-domain mapping u
 so a transfer or revoked assignment between bulk resolution and a later item cannot authorize
 that item's write. Single-object writes use the same checks; alias-copy source snapshots are
 also resolved under these locks.
+
+## Sync-source OAuth settings and who is trusted with them
+
+Since mailcow 2026-11 a sync source can authenticate with OAuth, and whoever may manage sources
+for a scope sets all of its OAuth settings: the client ID and secret, the authorization, token
+and user-info endpoints. An administrator does so for every scope, a domain administrator with
+the `syncjobs` permission for the domains assigned to them, as in mailcow.
+
+A mailbox user who connects a remote account through a source therefore trusts the party that
+set that source up with that remote account, to the extent of the scopes the source requests.
+The API sends the authorization code with the client secret to the source's token endpoint, and,
+when the token answer names no e-mail address, the fresh access token to the source's user-info
+endpoint. Both are whatever the source's manager entered. Requiring the user-info host to match
+the token host would not change this: the same manager chooses the token endpoint, and real
+providers serve the two from different hosts (Microsoft's `login.microsoftonline.com` and
+`graph.microsoft.com`).
+
+What the API does enforce: endpoints of non-administrators must be HTTPS and resolve to public
+addresses, the resolved address is pinned, TLS is verified, redirects and proxies are refused;
+the connection is started by the mailbox user in their own session, bound to it and to the
+source's version, single-use and short-lived with PKCE; tokens are stored per source, mailbox
+and remote user, never returned and never audited; changing a source's connection settings
+removes the tokens obtained through it.
+
+Grant `syncjobs` to domain administrators only where their domain's users may trust them with
+the accounts they connect, as with the mailboxes themselves, which a domain administrator can
+read by other means. To keep OAuth sources in the hands of administrators only, make the shared
+source global or assigned by an administrator and withhold `syncjobs` from the delegated
+administrators.
 
 ## Sync-job network capability
 

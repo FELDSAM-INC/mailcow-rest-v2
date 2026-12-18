@@ -27,6 +27,8 @@ class HttpCountryLookup implements CountryLookup
             $responses = Http::pool(fn (Pool $pool): array => array_map(
                 fn (string $address) => $pool->as($address)
                     ->withUserAgent('Moocow')
+                    // As legacy's request: an answer must not choose where the API asks next.
+                    ->withoutRedirecting()
                     ->acceptJson()
                     ->timeout($seconds)
                     ->connectTimeout($seconds)

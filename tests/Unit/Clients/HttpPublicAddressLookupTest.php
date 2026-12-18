@@ -29,6 +29,32 @@ class HttpPublicAddressLookupTest extends TestCase
         $this->assertEquals(15, $options['http://ipv6.mailcow.email']['timeout']);
     }
 
+    /**
+     * The check service is asked over plain HTTP, as mailcow asks it. Whoever answers in its place
+     * must not be able to send the API to an address of its choice: a redirect is not followed,
+     * as legacy's request does not follow one, and the address is unknown.
+     */
+    public function test_a_redirect_from_the_check_service_is_not_followed(): void
+    {
+        $sent = [];
+        Http::fake(function (Request $request, array $options) use (&$sent) {
+            $sent[$request->url()] = $options;
+
+            return match (true) {
+                str_contains($request->url(), 'ipv4.mailcow.email') => Http::response('', 302, ['Location' => 'http://rspamd:11334/stat']),
+                str_contains($request->url(), 'ipv6.mailcow.email') => Http::response('', 301, ['Location' => 'http://ipv4.mailcow.email/again']),
+                default => Http::response('198.51.100.99'),
+            };
+        });
+
+        $this->assertSame(['ipv4' => null, 'ipv6' => null], (new HttpPublicAddressLookup)->lookup());
+
+        $this->assertSame(['http://ipv4.mailcow.email', 'http://ipv6.mailcow.email'], array_keys($sent));
+        foreach ($sent as $options) {
+            $this->assertFalse($options['allow_redirects']);
+        }
+    }
+
     public function test_invalid_or_failed_answers_are_null(): void
     {
         Http::fake([

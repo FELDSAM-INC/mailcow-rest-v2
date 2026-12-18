@@ -11,6 +11,10 @@ use Throwable;
  * mailcow's IP check service (feature 011 research R11, legacy `get/status/host/ip`): both
  * families in parallel with 10 seconds to connect and 15 seconds in total. An answer counts only
  * when its trimmed body is a valid address of its family.
+ *
+ * The service is asked over plain HTTP, so anyone on the path can write the answer. A redirect is
+ * not followed (legacy's request follows none): it would let that party send the request to an
+ * address only the mailcow network reaches.
  */
 class HttpPublicAddressLookup implements PublicAddressLookup
 {
@@ -23,8 +27,8 @@ class HttpPublicAddressLookup implements PublicAddressLookup
 
         try {
             $responses = Http::pool(fn (Pool $pool): array => [
-                $pool->as('ipv4')->connectTimeout(10)->timeout(15)->get($urls['ipv4']),
-                $pool->as('ipv6')->connectTimeout(10)->timeout(15)->get($urls['ipv6']),
+                $pool->as('ipv4')->withoutRedirecting()->connectTimeout(10)->timeout(15)->get($urls['ipv4']),
+                $pool->as('ipv6')->withoutRedirecting()->connectTimeout(10)->timeout(15)->get($urls['ipv6']),
             ]);
         } catch (Throwable) {
             return ['ipv4' => null, 'ipv6' => null];

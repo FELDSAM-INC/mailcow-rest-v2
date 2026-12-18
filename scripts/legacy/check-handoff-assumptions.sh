@@ -8,7 +8,10 @@
 #   2. protect_route() in data/web/inc/functions.inc.php requires $_SESSION['mailcow_cc_role']
 #      (the hand-off never sets it), so the legacy UI shows its sign-in page;
 #   3. data/web/sogo-auth.php grants webmail to a session whose mailcow_cc_username is listed in
-#      sogo-sso-user-allowed, without looking at mailcow_cc_role.
+#      sogo-sso-user-allowed, without looking at mailcow_cc_role. The branch of nginx's
+#      auth_request for the web interface is recognised in both of its forms: up to 2026-11 it
+#      tests the original URI for /SOGo/so/, from 2026-12 it is the internal request for no
+#      DAV or ActiveSync service. The conditions inside it are the same.
 #
 # Prints "ok" when all hold and fails otherwise. CI runs it for every supported release.
 #
@@ -68,12 +71,13 @@ fi
 # 3. The auth_request branch of sogo-auth.php grants on the allowed list and ignores the role.
 BRANCH="$(awk '
     /strcasecmp\(substr\(\$_SERVER\[.HTTP_X_ORIGINAL_URI.\], 0, 9\), "\/SOGo\/so\/"\) === 0/ { inside = 1 }
+    /^elseif \(\$is_internal_auth && \$service == .NONE.\) \{/ { inside = 1 }
     inside { print }
     inside && /^}/ { exit }
 ' <<<"$SOGO_AUTH")"
 
 if [[ -z "$BRANCH" ]]; then
-    fail "sogo-auth.php has no auth_request branch for /SOGo/so/"
+    fail "sogo-auth.php has no auth_request branch for the SOGo web interface"
 fi
 if ! grep -q "in_array(\$email, \$_SESSION\[\$session_var_user_allowed\])" <<<"$BRANCH"; then
     fail "sogo-auth.php does not grant on sogo-sso-user-allowed"

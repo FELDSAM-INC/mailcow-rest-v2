@@ -62,6 +62,35 @@ class SogoDirectoryTest extends TestCase
         $this->assertSame(1, $this->memcached()->flushCount());
     }
 
+    public function test_a_mailbox_name_is_matched_as_text_and_not_as_a_pattern(): void
+    {
+        // A local part may hold | * + ? ^ $ { }. Read as a regular expression, "x|y@evil.example"
+        // matched every alias whose destination begins with "x" and listed those aliases of
+        // another domain as this mailbox's own (fixed upstream in mailcow 2026-12).
+        $f = $this->mailcow();
+        $f->domain('evil.example');
+        $f->domain('victim.example');
+        $f->mailbox('x|y@evil.example');
+        $f->mailbox('.*@evil.example');
+        $f->mailbox('xavier@victim.example');
+        $f->alias('sales@victim.example', 'xavier@victim.example');
+        $f->alias('own@evil.example', 'someone@elsewhere.example,x|y@evil.example');
+        $directory = $this->app->make(SogoDirectory::class);
+
+        $directory->rebuild();
+        $aliases = DB::table('_sogo_static_view')->pluck('aliases', 'c_uid');
+        $this->assertSame('own@evil.example', $aliases['x|y@evil.example']);
+        $this->assertSame('', $aliases['.*@evil.example']);
+        $this->assertSame('sales@victim.example', $aliases['xavier@victim.example']);
+
+        // The refresh of single mailboxes uses the same statement.
+        DB::table('_sogo_static_view')->delete();
+        $directory->refresh(['x|y@evil.example', '.*@evil.example']);
+        $aliases = DB::table('_sogo_static_view')->pluck('aliases', 'c_uid');
+        $this->assertSame('own@evil.example', $aliases['x|y@evil.example']);
+        $this->assertSame('', $aliases['.*@evil.example']);
+    }
+
     public function test_every_rebuild_writes_a_fresh_placeholder_password(): void
     {
         $this->seedMailboxes();

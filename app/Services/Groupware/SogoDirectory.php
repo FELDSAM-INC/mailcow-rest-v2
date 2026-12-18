@@ -114,6 +114,11 @@ class SogoDirectory
     /**
      * Legacy's INSERT … SELECT … ON DUPLICATE KEY UPDATE, for every active mailbox or, with a
      * username, only for that one (legacy's `AND mailbox.username = :mailbox`).
+     *
+     * Aliases are joined with FIND_IN_SET, as mailcow does since 2026-12. Until then the mailbox
+     * name was used as a regular expression against the destination lists, and a local part may
+     * hold `| * + ? ^ $ { }`: such a mailbox was given the aliases of other mailboxes, also of
+     * other domains.
      */
     private function insertRows(string $placeholderHash, ?string $username = null): void
     {
@@ -136,7 +141,7 @@ class SogoDirectory
                 mailbox.multiple_bookings
               FROM
                 mailbox
-                LEFT OUTER JOIN grouped_mail_aliases ga ON ga.username REGEXP CONCAT('(^|,)', mailbox.username, '(\$|,)')
+                LEFT OUTER JOIN grouped_mail_aliases ga ON FIND_IN_SET(mailbox.username, ga.username)
                 LEFT OUTER JOIN grouped_domain_alias_address gda ON gda.username = mailbox.username
                 LEFT OUTER JOIN grouped_sender_acl_external external_acl ON external_acl.username = mailbox.username
               WHERE

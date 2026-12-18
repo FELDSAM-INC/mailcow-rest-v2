@@ -286,6 +286,24 @@ The quarantine template helper applies a 128 MiB OS address-space limit before r
 compiling Jinja, rendering HTML/text, or serializing JSON. The existing wall-clock and output
 limits remain in force. A large expansion returns the existing render validation failure.
 
+## DKIM key names and SOGo aliases across domains
+
+Two weaknesses that mailcow fixed in 2026-12 existed in the same form here, up to version 1.1.1.
+
+**DKIM key names.** mailcow stores a private key under `<selector>.<name>`, and a selector may
+contain dots. The selector `dkim.sub` of `example.org` and the selector `dkim` of
+`sub.example.org` name the same field, so a key generated, imported or copied for one of them
+replaced the private key of the other, also when another domain administrator owned it. The key
+store script now refuses a write to a field that exists and is not the name's own (`taken`); the
+API answers `409` and the other key stays. The key of a new domain follows the same rule and its
+creation step reports the failure.
+
+**SOGo aliases.** The rebuild of `_sogo_static_view` matched aliases to mailboxes with the mailbox
+name as a regular expression. A local part may contain `| * + ? ^ $ { }`, so a mailbox such as
+`x|y@example.org` was given every alias whose destination begins with `x`, also aliases of other
+domains, as addresses of its own in SOGo. The statement now uses `FIND_IN_SET`, as upstream does.
+The other `REGEXP` conditions of the API quote the address first.
+
 ## Internal service trust boundary
 
 The Docker API client requires HTTPS and rejects HTTP redirects.

@@ -71,6 +71,13 @@
             "@php vendor/bin/phpunit",
             "@php tests/bin/check-contract-coverage.php @no_additional_args"
         ],
+        "test:shard": [
+            "Composer\\Config::disableProcessTimeout",
+            "@contract:bundle",
+            "tests/bin/prepare-database.sh restv2_test @no_additional_args",
+            "@php tests/bin/shard-phpunit.php @no_additional_args",
+            "@php vendor/bin/phpunit --configuration phpunit.shard.xml"
+        ],
         "test:performance": [
             "Composer\\Config::disableProcessTimeout",
             "@contract:bundle",
@@ -110,6 +117,7 @@
         "contract:lint": "Lint the OpenAPI contract with Redocly.",
         "contract:bundle": "Bundle the contract to build/contract/openapi.yaml and dereferenced openapi.json.",
         "test": "Bundle the contract, prepare the MariaDB test database, run PHPUnit and check contract coverage.",
+        "test:shard": "Run one part of the suite, PHPUNIT_SHARD=<part>/<parts>, as CI does side by side; contract coverage is checked on the joined reports.",
         "test:performance": "Run the timing tests (group performance) alone, on an otherwise idle machine.",
         "analyse": "Run Larastan (PHPStan).",
         "format": "Format the code with Pint.",

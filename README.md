@@ -372,6 +372,12 @@ on an otherwise idle machine. The default suite excludes it and the `idp` group;
 with `vendor/bin/phpunit --group idp` after starting its profile. See
 [CI](.github/workflows/ci.yml) for the automated checks.
 
+CI runs the suite on every supported mailcow schema, each as four jobs side by side:
+`PHPUNIT_SHARD=2/4 composer test:shard` runs the second quarter of the test files
+(`tests/bin/shard-phpunit.php` splits them the same way on every machine). Operation coverage is
+then checked once per schema on the joined reports of the four parts. Locally, run the tests of
+what you changed; the whole suite on both schemas is CI's job.
+
 `composer docs:assets` installs the bundled Swagger UI assets for local `/api/v2/docs`.
 [`scripts/dev/verify-nginx-snippet.sh`](scripts/dev/verify-nginx-snippet.sh) checks the integration
 snippet in mailcow's nginx image without changing a deployed host.

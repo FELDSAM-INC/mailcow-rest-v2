@@ -126,7 +126,7 @@ jobs:
         run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app "$DEV_IMAGE" vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
   tests:
-    name: Tests (schema ${{ matrix.schema }})
+    name: Tests (schema ${{ matrix.schema }}, part ${{ matrix.part }} of 4)
     needs: dev-image
     runs-on: ubuntu-24.04
     strategy:
@@ -134,8 +134,14 @@ jobs:
       matrix:
         # Every supported mailcow schema: the fixtures of tests/fixtures/schema.
         schema: ['2026-11', '2026-12a']
+        # The suite runs as four jobs side by side (tests/bin/shard-phpunit.php): one job took
+        # 25 minutes and was nearly the whole duration of this workflow. The job
+        # "Tests (schema ...)" below joins their contract coverage. Change the 4 in all four
+        # places of this file together.
+        part: [1, 2, 3, 4]
     env:
       MAILCOW_SCHEMA: ${{ matrix.schema }}
+      PHPUNIT_SHARD: ${{ matrix.part }}/4
     services:
       mariadb:
         image: mariadb:10.11
@@ -180,7 +186,7 @@ jobs:
         run: docker load --input "$RUNNER_TEMP/dev-image/image.tar"
       - name: Composer install
         run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app "$DEV_IMAGE" composer install --no-interaction --no-progress
-      - name: composer test
+      - name: composer test:shard
         id: phpunit
         run: |
           set -o pipefail
@@ -188,14 +194,14 @@ jobs:
             --network "${{ job.services.mariadb.network }}" \
             -e DBHOST=mariadb -e DBUSER=mailcow -e DBPASS=mailcow -e DBROOT=root \
             -e REDISHOST=redis -e REDISPASS=devredispass \
-            -e MAILCOW_SCHEMA \
-            "$DEV_IMAGE" composer test 2>&1 | tee "$RUNNER_TEMP/phpunit.log"
+            -e MAILCOW_SCHEMA -e PHPUNIT_SHARD \
+            "$DEV_IMAGE" composer test:shard 2>&1 | tee "$RUNNER_TEMP/phpunit.log"
       - name: Identify failed tests in the job annotations
         if: failure() && steps.phpunit.outcome == 'failure'
         run: |
           sed -nE 's/^[0-9]+\) (Tests\\[A-Za-z0-9_\\]+::[A-Za-z0-9_]+).*/::error::PHPUnit failed in \1/p' "$RUNNER_TEMP/phpunit.log"
       - name: composer test:performance
-        if: vars.PERFORMANCE_CHECKS_ENABLED == 'true'
+        if: vars.PERFORMANCE_CHECKS_ENABLED == 'true' && matrix.part == 1
         run: |
           docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app \
             --network "${{ job.services.mariadb.network }}" \
@@ -204,12 +210,57 @@ jobs:
             -e MAILCOW_SCHEMA \
             "$DEV_IMAGE" composer test:performance
       - name: LDAP integration (group idp)
+        if: matrix.part == 1
         run: |
           docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app \
             --network "${{ job.services.mariadb.network }}" \
             -e DBHOST=mariadb -e DBUSER=mailcow -e DBPASS=mailcow -e DBROOT=root \
             -e REDISHOST=redis -e REDISPASS=devredispass \
             "$DEV_IMAGE" vendor/bin/phpunit --group idp
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: contract-coverage-${{ env.MAILCOW_SCHEMA }}-part-${{ matrix.part }}
+          path: build/contract/coverage.json
+          if-no-files-found: ignore
+
+  # One result per schema for the four parts above, under the name the single job had, and the
+  # contract coverage check on their joined reports: a part alone covers only its own operations.
+  tests-complete:
+    name: Tests (schema ${{ matrix.schema }})
+    needs: [dev-image, tests]
+    # Without this a failed part would leave the job skipped, and a skipped check counts as passed.
+    if: always()
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        schema: ['2026-11', '2026-12a']
+    env:
+      MAILCOW_SCHEMA: ${{ matrix.schema }}
+    steps:
+      - name: Every part must have passed
+        if: needs.tests.result != 'success'
+        run: |
+          echo "::error::A part of the test suite did not pass (result: ${{ needs.tests.result }})."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: dev-image-linux-amd64
+          path: ${{ runner.temp }}/dev-image
+      - name: Load the shared dev image
+        run: docker load --input "$RUNNER_TEMP/dev-image/image.tar"
+      - name: Composer install
+        run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app "$DEV_IMAGE" composer install --no-interaction --no-progress
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: contract-coverage-${{ matrix.schema }}-part-*
+          path: coverage-parts
+      - name: Check contract coverage across the parts
+        run: |
+          docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app -e PHPUNIT_SHARDS=4 "$DEV_IMAGE" \
+            sh -c 'composer contract:bundle && php tests/bin/merge-contract-coverage.php coverage-parts/*/coverage.json && php tests/bin/check-contract-coverage.php'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -303,7 +354,7 @@ jobs:
 
   publish:
     name: Publish public image
-    needs: [contract, quality, tests, image, security]
+    needs: [contract, quality, tests, tests-complete, image, security]
     if: >-
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       github.ref == 'refs/heads/main'

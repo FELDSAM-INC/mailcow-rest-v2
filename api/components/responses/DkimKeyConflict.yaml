@@ -3,7 +3,10 @@ description: |
   - `/api/v2/problems/dkim-key-exists`: the name (for a copy, the target) already has a key, complete
     or not, and the request does not ask to overwrite. Concurrent requests for a name without a key
     are serialised: exactly one succeeds and the others get this problem.
-  - `about:blank`: the source of a copy has an incomplete key (see `detail`).
+  - `about:blank`: the source of a copy has an incomplete key, or the key name `<selector>.<name>`
+    under which the private key is stored already belongs to the key of another name (the selector
+    `dkim.sub` of `example.org` and the selector `dkim` of `sub.example.org` name the same key). The
+    other key is never replaced, with or without `overwrite`; use another selector (see `detail`).
 content:
   application/problem+json:
     schema:

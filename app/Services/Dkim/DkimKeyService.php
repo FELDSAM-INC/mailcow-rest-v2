@@ -405,6 +405,10 @@ class DkimKeyService
             }
         }
 
+        if ($result->status === 'taken') {
+            throw new ConflictHttpException(self::keyNameTaken($selector, $name->name));
+        }
+
         $old = $current === null ? null : self::old($name->name, $result);
         $publication = $this->publisher->publish($name->name, $selector, $material->publicKey, $result->oldSelector);
 
@@ -464,6 +468,12 @@ class DkimKeyService
             return new DkimCreationStep(DkimCreationStep::FAILED, null, 'The key could not be generated.');
         }
 
+        if ($result->status === 'taken') {
+            Log::warning("The DKIM key of {$asciiName} was not created: the key name {$selector}.{$asciiName} belongs to another DKIM key.");
+
+            return new DkimCreationStep(DkimCreationStep::FAILED, null, self::keyNameTaken($selector, $asciiName));
+        }
+
         if (! $result->ok()) {
             return new DkimCreationStep(DkimCreationStep::ALREADY_EXISTED);
         }
@@ -480,6 +490,15 @@ class DkimKeyService
         }
 
         return new DkimCreationStep(DkimCreationStep::CREATED, $publication);
+    }
+
+    /**
+     * The private key of a name is stored under `<selector>.<name>`. With a dot in the selector
+     * that field can be the one of another name's key, which is never replaced.
+     */
+    private static function keyNameTaken(string $selector, string $name): string
+    {
+        return "The key name {$selector}.{$name} (selector and name) already belongs to another DKIM key, which is not replaced. Use another selector.";
     }
 
     private function compensate(string $name, string $selector, DkimKeyMaterial $material): void

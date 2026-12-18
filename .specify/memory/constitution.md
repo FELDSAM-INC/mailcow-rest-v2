@@ -196,8 +196,8 @@ upstream mailcow, and so that mailcow contributors can work on it.
   - *The maintainer tries `latest` on the staging mailcow before a release is tagged.*
   - *An adaptation to a new upstream mailcow release* is tracked in one
     `specs/NNN-mailcow-YYYY-MM/tasks.md` with its scope, checklist and validation notes, as
-    feature 014 was, instead of the full Spec Kit sequence. A new feature area of its own still
-    gets a specification.
+    feature 014 was, instead of the full Spec Kit sequence. That covers what the upstream release
+    added. A feature that does not come from an upstream release still gets a specification.
 - **Git**: commit directly to `main`, with no feature branches and no pull requests. Parallel implementation
   may use short-lived local git worktrees on temporary local branches (`wt/NNN`), each rebased onto
   `main` and fast-forwarded when its gates are green, then deleted. Such branches are never pushed,

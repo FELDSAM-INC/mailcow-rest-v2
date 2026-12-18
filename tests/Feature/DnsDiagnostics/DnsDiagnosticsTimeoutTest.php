@@ -40,7 +40,7 @@ class DnsDiagnosticsTimeoutTest extends TestCase
         $response = $this->diagnose('example.org')->assertOk();
         $checks = self::checksById($response);
 
-        $this->assertSame(['a', 'ptr:ipv4', 'aaaa', 'ptr:ipv6', 'tlsa:25', 'mx', 'autodiscover', 'srv:autodiscover', 'autoconfig', 'spf', 'dmarc', 'dkim:dkim', 'srv:pop3', 'srv:pop3s'], array_keys($checks));
+        $this->assertSame(['a', 'ptr:ipv4', 'aaaa', 'ptr:ipv6', 'tlsa:25', 'mx', 'spf', 'dmarc', 'dkim:dkim', 'autodiscover', 'srv:autodiscover', 'autoconfig', 'srv:pop3', 'srv:pop3s'], array_keys($checks));
 
         $reasons = array_map(fn (array $c): string => $c['status'].'/'.$c['reason']['code'], $checks);
         $timedOut = array_keys(array_filter($reasons, fn (string $r): bool => $r === 'lookupFailed/lookupTimeout'));
@@ -51,6 +51,7 @@ class DnsDiagnosticsTimeoutTest extends TestCase
         $this->assertSame(['timeoutSeconds' => 5], $checks[$timedOut[0]]['reason']['params']);
         $this->assertSame(['timeoutSeconds' => 30], $checks[$notStarted[0]]['reason']['params']);
         $this->assertSame(count($checks), $response->json('data.summary.lookupFailed'));
+        $this->assertSame(count($checks), $response->json('data.stateSummary.notVerified'));
 
         // Every lookup started while at least 5 s were left: at most 25 s of lookups, and the run
         // ended within its 30 seconds.

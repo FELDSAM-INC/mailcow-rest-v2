@@ -8,8 +8,13 @@ namespace App\Services\DnsDiagnostics;
  * `IN`, MX preference 10, SRV priority 0 and weight 1 (a null record `0 0 0 .`), and TXT values
  * quoted (`"` and `\` escaped) and split into strings of at most 255 characters. Checks with an
  * exact expected value contribute it; SPF, DMARC and TLS reporting contribute the values found, or
- * a commented placeholder when none was found. Server-wide records are left out, as are checks
- * whose expected value is unknown.
+ * a commented placeholder when none was found. Checks whose expected value is unknown are left
+ * out.
+ *
+ * Like legacy (dns_diagnostics.php 533-570), the name alone decides: every checked record inside
+ * it is rendered, in the order of the checks, also the server-wide ones of an administrator's run
+ * when the host name lies inside the name (its addresses, and both the active and the standby TLSA
+ * record). Records outside the name, such as the reverse names, are left out.
  */
 class ZoneFileRenderer
 {
@@ -21,7 +26,7 @@ class ZoneFileRenderer
         $zone = "\$ORIGIN {$name}.\n";
 
         foreach ($checks as $check) {
-            if ($check->scope !== ExpectedCheck::DOMAIN || ($check->recordName !== $name && ! str_ends_with($check->recordName, '.'.$name))) {
+            if ($check->recordName !== $name && ! str_ends_with($check->recordName, '.'.$name)) {
                 continue;
             }
 

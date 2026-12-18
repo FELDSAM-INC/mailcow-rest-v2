@@ -12,17 +12,27 @@ use App\Services\DnsDiagnostics\Spf\SpfEvaluator;
 use App\Services\Mailcow\AutodiscoverConfig;
 
 /**
- * The checks of a DNS diagnostics run in legacy's order (feature 010 FR-040, FR-041, research R17,
- * legacy dns_diagnostics.php):
+ * The checks of a DNS diagnostics run (feature 010 FR-040, FR-041, research R17, legacy
+ * dns_diagnostics.php), collected in legacy's order:
  *
  *  - for administrators first the server-wide checks: the host name's A record and the public
  *    IPv4 address's reverse name, with a public IPv6 address its AAAA record and reverse name, and
- *    the TLSA record of SMTP on port 25;
+ *    the TLSA records of SMTP on port 25;
  *  - then the name's MX, autodiscover (CNAME and SRV with the web interface's HTTPS port),
  *    autoconfig, MTA-STS (host, record and TLS reporting) while the policy that applies is active
  *    (for an alias domain its target domain's), SPF, DMARC, DKIM when the name has a key with a
  *    selector and a public key (unknown when the shared store cannot be read), and the SRV records
  *    of non-standard service ports (POP3 and POP3S also for a null record).
+ *
+ * Feature 015 (mailcow 2026-12, legacy dns_diagnostics.php 97-120 and 299-315):
+ *
+ *  - the checks are then put by group (server, mail delivery, client setup), keeping legacy's
+ *    order inside a group, as legacy's stable sort does;
+ *  - the TLSA record of the key the server presents is the active one, with its key type when it
+ *    is one of the ACME client's keys; every ACME key with another record is an optional standby
+ *    record `tlsa-standby:25-<key type>` (all of them while the presented key is unknown);
+ *  - only SPF and DMARC are optional by nature: legacy does not mark TLS reporting, so a missing
+ *    record there is missing.
  *
  * Expected values come from the server facts, `$autodiscover_config`, the stored DKIM key and the
  * `mta_sts` row. Legacy meant to leave the client-configuration records out for alias domains, but
@@ -55,7 +65,7 @@ class ExpectedRecordSet
         if ($policy instanceof MtaStsPolicy && $policy->active) {
             $checks[] = new ExpectedCheck('mta-sts', ExpectedCheck::DOMAIN, "mta-sts.{$domain}", 'CNAME', 'cname', $host);
             $checks[] = new ExpectedCheck('mta-sts-record', ExpectedCheck::DOMAIN, "_mta-sts.{$domain}", 'TXT', 'mtaSts', "v=STSv1;id={$policy->policy_id};", data: ['policyId' => $policy->policy_id]);
-            $checks[] = new ExpectedCheck('tls-rpt', ExpectedCheck::DOMAIN, "_smtp._tls.{$domain}", 'TXT', 'tlsReporting', null, true, [DnsCheckMessage::tlsReportingPublishRecord()]);
+            $checks[] = new ExpectedCheck('tls-rpt', ExpectedCheck::DOMAIN, "_smtp._tls.{$domain}", 'TXT', 'tlsReporting', null, false, [DnsCheckMessage::tlsReportingPublishRecord()]);
         }
 
         $checks[] = new ExpectedCheck('spf', ExpectedCheck::DOMAIN, $domain, 'TXT', 'spf', null, true, SpfEvaluator::guidance($facts->ipv4, $facts->ipv6));
@@ -82,6 +92,20 @@ class ExpectedRecordSet
             }
         }
 
+        return self::byGroup($checks);
+    }
+
+    /**
+     * The checks by group in mailcow's order; inside a group the order is kept.
+     *
+     * @param  list<ExpectedCheck>  $checks
+     * @return list<ExpectedCheck>
+     */
+    private static function byGroup(array $checks): array
+    {
+        $order = array_flip(DnsCheckGroup::ORDER);
+        usort($checks, fn (ExpectedCheck $a, ExpectedCheck $b): int => $order[$a->group()] <=> $order[$b->group()]);
+
         return $checks;
     }
 
@@ -102,6 +126,8 @@ class ExpectedRecordSet
             $checks[] = new ExpectedCheck('ptr:ipv6', ExpectedCheck::SERVER, self::reverseIpv6($facts->ipv6), 'PTR', 'ptr', $host);
         }
 
+        $active = $facts->tlsaDigest === null ? null : strtolower($facts->tlsaDigest);
+        $activeKeyType = $active === null ? false : array_search($active, $facts->acmeTlsa, true);
         $checks[] = new ExpectedCheck(
             'tlsa:25',
             ExpectedCheck::SERVER,
@@ -110,7 +136,23 @@ class ExpectedRecordSet
             'tlsa',
             $facts->tlsaDigest,
             unknownReason: $facts->tlsaDigest === null ? DnsCheckMessage::certificateUnavailable($facts->smtpHost, 25, $facts->tlsaFailureCause ?? 'connectionFailed') : null,
+            tlsa: new DnsCheckTlsa(DnsCheckTlsa::ACTIVE, $activeKeyType === false ? null : (string) $activeKeyType),
         );
+
+        foreach ($facts->acmeTlsa as $keyType => $record) {
+            if ($record !== $active) {
+                $checks[] = new ExpectedCheck(
+                    'tlsa-standby:25-'.$keyType,
+                    ExpectedCheck::SERVER,
+                    '_25._tcp.'.$facts->smtpHost,
+                    'TLSA',
+                    'tlsa',
+                    $record,
+                    optional: true,
+                    tlsa: new DnsCheckTlsa(DnsCheckTlsa::STANDBY, (string) $keyType),
+                );
+            }
+        }
 
         return $checks;
     }

@@ -15,6 +15,7 @@ required:
   - checkedAt
   - serverChecksIncluded
   - summary
+  - stateSummary
   - checks
   - notes
   - zoneFile
@@ -98,7 +99,10 @@ properties:
     type: string
     description: |
       A zone-file rendering for the name, for import at a DNS provider: an `$ORIGIN` line and one
-      line per checked record inside the name, with absolute names, MX preference 10, SRV priority 0
-      and weight 1, and TXT values quoted and split into strings of at most 255 characters. Checks
-      with an exact expected value contribute that value; SPF, DMARC and TLS reporting contribute
-      the values found, or a commented placeholder when none was found.
+      line per checked record inside the name, in the order of the checks, with absolute names, MX
+      preference 10, SRV priority 0 and weight 1, and TXT values quoted and split into strings of at
+      most 255 characters. Checks with an exact expected value contribute that value; SPF, DMARC and
+      TLS reporting contribute the values found, or a commented placeholder when none was found.
+      As in mailcow's own zone file, an administrator's run also contributes the server-wide
+      records that lie inside the name: the host name's addresses and its TLSA records, the active
+      and the standby one. A check whose expected value is unknown contributes nothing.

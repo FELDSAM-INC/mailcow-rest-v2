@@ -6,7 +6,7 @@ namespace App\Services\DnsDiagnostics;
  * How DNS diagnostics compares found records with the expected value (feature 010 FR-043,
  * research R17), and the comparison form in which values are reported: host names lower-case
  * without the trailing dot, IPv6 addresses compared as addresses and shown expanded (legacy
- * expand_ipv6()), TLSA data case-insensitively, SRV as `<target> <port>`, TXT with their strings
+ * expand_ipv6()), TLSA data in lower case, SRV as `<target> <port>`, TXT with their strings
  * joined (by the resolver).
  */
 final class RecordComparator
@@ -79,11 +79,17 @@ final class RecordComparator
     }
 
     /**
+     * TLSA (feature 015, legacy dns_diagnostics.php 436-453): a host may publish several records,
+     * so the question is whether the expected one is among them. It is a match when it is, and
+     * missing when it is not, also next to other records; never a mismatch.
+     *
      * @param  list<string>  $found
      */
     public static function tlsa(string $expected, array $found): DnsComparison
     {
-        return self::exact(strtolower($expected), array_map('strtolower', $found));
+        $published = array_map('strtolower', $found);
+
+        return new DnsComparison(in_array(strtolower($expected), $published, true) ? DnsCheckResult::MATCH : DnsCheckResult::MISSING, $published);
     }
 
     /**

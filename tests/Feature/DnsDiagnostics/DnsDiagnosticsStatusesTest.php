@@ -182,7 +182,7 @@ class DnsDiagnosticsStatusesTest extends TestCase
         $this->assertSame(['mismatch', $code, $params, true], [$spf['status'], $spf['reason']['code'], $spf['reason']['params'], $spf['optional']]);
     }
 
-    public function test_dmarc_and_tls_reporting_without_records_are_missing_and_optional(): void
+    public function test_dmarc_without_a_record_is_optional_and_tls_reporting_is_missing(): void
     {
         $this->mailcow()->mtaSts('example.org', id: '20261018123000');
         $this->dns()->txtRecords('_dmarc.example.org');
@@ -190,7 +190,8 @@ class DnsDiagnosticsStatusesTest extends TestCase
         $checks = $this->runChecks();
 
         $this->assertSame(['missing', true], [$checks['dmarc']['status'], $checks['dmarc']['optional']]);
-        $this->assertSame(['missing', true, ['tlsReportingPublishRecord']], [$checks['tls-rpt']['status'], $checks['tls-rpt']['optional'], array_column($checks['tls-rpt']['guidance'], 'code')]);
+        // Feature 015: mailcow 2026-12 marks only SPF and DMARC as optional.
+        $this->assertSame(['missing', false, ['tlsReportingPublishRecord']], [$checks['tls-rpt']['status'], $checks['tls-rpt']['optional'], array_column($checks['tls-rpt']['guidance'], 'code')]);
         $this->assertSame(['missing', 'missing'], [$checks['mta-sts']['status'], $checks['mta-sts-record']['status']]);
     }
 

@@ -11,13 +11,20 @@ use Tests\Support\Redis\UnavailableSharedStore;
 use Tests\TestCase;
 
 /**
- * Feature 010 T051 (FR-040 to FR-042, research R17): the checks of a run in legacy's order with
- * their identifiers, record names, expected values and guidance, derived from the server's
- * configuration, the stored DKIM key and the MTA-STS policy that applies.
+ * Feature 010 T051 (FR-040 to FR-042, research R17): the checks of a run with their identifiers,
+ * record names, expected values and guidance, derived from the server's configuration, the stored
+ * DKIM key and the MTA-STS policy that applies. Feature 015 (mailcow 2026-12, legacy
+ * dns_diagnostics.php 97-120 and 299-315): the checks by group (server, mail delivery, client
+ * setup) and inside a group in legacy's order, the TLSA record of the presented key as the active
+ * one with its key type, and the other keys of the ACME client as standby records.
  */
 class ExpectedRecordSetTest extends TestCase
 {
-    private const DOMAIN_CHECKS = ['mx', 'autodiscover', 'srv:autodiscover', 'autoconfig', 'spf', 'dmarc', 'srv:pop3', 'srv:pop3s'];
+    private const DOMAIN_CHECKS = ['mx', 'spf', 'dmarc', 'autodiscover', 'srv:autodiscover', 'autoconfig', 'srv:pop3', 'srv:pop3s'];
+
+    private const RSA = '3 1 1 1111111111111111111111111111111111111111111111111111111111111111';
+
+    private const ECDSA = '3 1 1 2222222222222222222222222222222222222222222222222222222222222222';
 
     protected function setUp(): void
     {
@@ -27,9 +34,12 @@ class ExpectedRecordSetTest extends TestCase
         $this->mailcow()->aliasDomain('alias.example', 'example.org');
     }
 
-    private static function facts(?string $ipv6 = '2001:db8::10', ?string $ipv4 = '192.0.2.10', ?string $digest = '3 1 1 abcdef', ?string $cause = null): ServerFacts
+    /**
+     * @param  array<string, string>  $acmeTlsa
+     */
+    private static function facts(?string $ipv6 = '2001:db8::10', ?string $ipv4 = '192.0.2.10', ?string $digest = '3 1 1 abcdef', ?string $cause = null, array $acmeTlsa = []): ServerFacts
     {
-        return new ServerFacts('mail.example.org', $ipv4, $ipv6, 'mail.example.org', $digest, $cause);
+        return new ServerFacts('mail.example.org', $ipv4, $ipv6, 'mail.example.org', $digest, $cause, $acmeTlsa);
     }
 
     /**
@@ -63,9 +73,12 @@ class ExpectedRecordSetTest extends TestCase
 
         $this->assertSame([
             'a', 'ptr:ipv4', 'aaaa', 'ptr:ipv6', 'tlsa:25',
-            'mx', 'autodiscover', 'srv:autodiscover', 'autoconfig', 'mta-sts', 'mta-sts-record', 'tls-rpt', 'spf', 'dmarc', 'dkim:dkim',
-            'srv:pop3', 'srv:pop3s', 'srv:imaps', 'srv:sieve',
+            'mx', 'mta-sts', 'mta-sts-record', 'tls-rpt', 'spf', 'dmarc', 'dkim:dkim',
+            'autodiscover', 'srv:autodiscover', 'autoconfig', 'srv:pop3', 'srv:pop3s', 'srv:imaps', 'srv:sieve',
         ], array_map(fn (ExpectedCheck $c): string => $c->id, $checks));
+        $this->assertSame([
+            ...array_fill(0, 5, 'server'), ...array_fill(0, 7, 'mailDelivery'), ...array_fill(0, 7, 'clientSetup'),
+        ], array_map(fn (ExpectedCheck $c): string => $c->group(), $checks));
 
         $c = self::byId($checks);
         $this->assertSame(['server', 'mail.example.org', 'A', '192.0.2.10', false], [$c['a']->scope, $c['a']->recordName, $c['a']->recordType, $c['a']->expected, $c['a']->optional]);
@@ -78,7 +91,8 @@ class ExpectedRecordSetTest extends TestCase
         $this->assertSame(['_autodiscover._tcp.example.org', 'SRV', 'mail.example.org 443'], [$c['srv:autodiscover']->recordName, $c['srv:autodiscover']->recordType, $c['srv:autodiscover']->expected]);
         $this->assertSame(['mta-sts.example.org', 'CNAME', 'mail.example.org'], [$c['mta-sts']->recordName, $c['mta-sts']->recordType, $c['mta-sts']->expected]);
         $this->assertSame(['_mta-sts.example.org', 'TXT', 'v=STSv1;id=20261018123000;'], [$c['mta-sts-record']->recordName, $c['mta-sts-record']->recordType, $c['mta-sts-record']->expected]);
-        $this->assertSame(['_smtp._tls.example.org', true, null], [$c['tls-rpt']->recordName, $c['tls-rpt']->optional, $c['tls-rpt']->expected]);
+        // mailcow marks only SPF and DMARC as optional: a missing TLS reporting record is missing.
+        $this->assertSame(['_smtp._tls.example.org', false, null], [$c['tls-rpt']->recordName, $c['tls-rpt']->optional, $c['tls-rpt']->expected]);
         $this->assertSame(['tlsReportingPublishRecord'], array_map(fn ($m) => $m->code, $c['tls-rpt']->guidance));
         $this->assertSame(['example.org', 'TXT', true, null], [$c['spf']->recordName, $c['spf']->recordType, $c['spf']->optional, $c['spf']->expected]);
         $this->assertSame(['spfAuthorizeAddresses', 'spfSyntaxReference'], array_map(fn ($m) => $m->code, $c['spf']->guidance));
@@ -145,7 +159,7 @@ class ExpectedRecordSetTest extends TestCase
     {
         $ids = array_keys(self::byId($this->build(facts: self::facts(null))));
 
-        $this->assertSame(['a', 'ptr:ipv4', 'tlsa:25', 'mx'], array_slice($ids, 0, 4));
+        $this->assertSame(['a', 'ptr:ipv4', 'tlsa:25', 'mx', 'spf'], array_slice($ids, 0, 5));
     }
 
     public function test_unknown_server_facts_make_their_checks_unknown(): void
@@ -159,8 +173,52 @@ class ExpectedRecordSetTest extends TestCase
 
     public function test_domain_administrators_get_no_server_checks(): void
     {
-        $ids = array_keys(self::byId($this->build(serverChecks: false)));
+        $checks = $this->build(facts: self::facts(digest: self::ECDSA, acmeTlsa: ['rsa' => self::RSA, 'ecdsa' => self::ECDSA]), serverChecks: false);
 
-        $this->assertSame(self::DOMAIN_CHECKS, $ids);
+        $this->assertSame(self::DOMAIN_CHECKS, array_keys(self::byId($checks)));
+        $this->assertSame(['mailDelivery', 'clientSetup'], array_values(array_unique(array_map(fn (ExpectedCheck $c): string => $c->group(), $checks))));
+        $this->assertSame([null], array_values(array_unique(array_map(fn (ExpectedCheck $c): ?string => $c->tlsa?->role, $checks))));
+    }
+
+    public function test_the_presented_key_is_the_active_record_and_the_other_acme_key_a_standby_record(): void
+    {
+        $checks = self::byId($this->build(facts: self::facts(digest: self::ECDSA, acmeTlsa: ['rsa' => self::RSA, 'ecdsa' => self::ECDSA])));
+
+        $this->assertSame(['a', 'ptr:ipv4', 'aaaa', 'ptr:ipv6', 'tlsa:25', 'tlsa-standby:25-rsa', 'mx'], array_slice(array_keys($checks), 0, 7));
+
+        $active = $checks['tlsa:25'];
+        $this->assertSame([self::ECDSA, 'active', 'ecdsa', false, false], [$active->expected, $active->tlsa?->role, $active->tlsa?->keyType, $active->tlsa?->daneFails, $active->optional]);
+
+        $standby = $checks['tlsa-standby:25-rsa'];
+        $this->assertSame(['server', 'server', '_25._tcp.mail.example.org', 'TLSA', 'tlsa', self::RSA], [$standby->scope, $standby->group(), $standby->recordName, $standby->recordType, $standby->comparison, $standby->expected]);
+        $this->assertSame(['standby', 'rsa', false, true], [$standby->tlsa?->role, $standby->tlsa?->keyType, $standby->tlsa?->daneFails, $standby->optional]);
+        $this->assertSame([], $standby->guidance);
+        $this->assertNull($standby->unknownReason);
+    }
+
+    public function test_without_acme_records_the_active_record_has_no_key_type_and_there_is_no_standby_record(): void
+    {
+        $checks = self::byId($this->build());
+
+        $this->assertSame(['active', null], [$checks['tlsa:25']->tlsa?->role, $checks['tlsa:25']->tlsa?->keyType]);
+        $this->assertSame([], array_values(array_filter(array_keys($checks), fn (string $id): bool => str_starts_with($id, 'tlsa-standby'))));
+    }
+
+    public function test_a_presented_key_that_is_none_of_the_acme_keys_leaves_both_as_standby_records(): void
+    {
+        $checks = self::byId($this->build(facts: self::facts(acmeTlsa: ['ecdsa' => self::ECDSA, 'rsa' => self::RSA])));
+
+        $this->assertSame(['tlsa:25', 'tlsa-standby:25-ecdsa', 'tlsa-standby:25-rsa'], array_values(array_filter(array_keys($checks), fn (string $id): bool => str_starts_with($id, 'tlsa'))));
+        $this->assertNull($checks['tlsa:25']->tlsa?->keyType);
+        $this->assertSame([self::RSA, self::ECDSA], [$checks['tlsa-standby:25-rsa']->expected, $checks['tlsa-standby:25-ecdsa']->expected]);
+    }
+
+    public function test_an_unreadable_certificate_leaves_every_acme_key_as_a_standby_record(): void
+    {
+        $checks = self::byId($this->build(facts: self::facts(digest: null, cause: 'timeout', acmeTlsa: ['rsa' => self::RSA, 'ecdsa' => self::ECDSA])));
+
+        $this->assertSame([null, 'active', null, 'certificateUnavailable'], [$checks['tlsa:25']->expected, $checks['tlsa:25']->tlsa?->role, $checks['tlsa:25']->tlsa?->keyType, $checks['tlsa:25']->unknownReason?->code]);
+        $this->assertArrayHasKey('tlsa-standby:25-rsa', $checks);
+        $this->assertArrayHasKey('tlsa-standby:25-ecdsa', $checks);
     }
 }

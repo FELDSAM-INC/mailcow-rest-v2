@@ -11,6 +11,8 @@ use Tests\TestCase;
 /**
  * Feature 010 T056 (US3, FR-039 to FR-047): the structured result of a run, its checks with stable
  * identifiers and coded messages, and its zone file. A run changes nothing and is not audited.
+ * Feature 015: the checks come by group (server, mail delivery, client setup), each with its state,
+ * and the result counts them per state, as mailcow 2026-12 presents its DNS check.
  */
 class RunDnsDiagnosticsTest extends TestCase
 {
@@ -46,18 +48,21 @@ class RunDnsDiagnosticsTest extends TestCase
         $data = (array) $response->json('data');
         $checks = self::checksById($response);
 
-        $this->assertSame(['a', 'ptr:ipv4', 'aaaa', 'ptr:ipv6', 'tlsa:25', 'mx', 'autodiscover', 'srv:autodiscover', 'autoconfig', 'spf', 'dmarc', 'dkim:dkim'], array_keys($checks));
+        $this->assertSame(['a', 'ptr:ipv4', 'aaaa', 'ptr:ipv6', 'tlsa:25', 'mx', 'spf', 'dmarc', 'dkim:dkim', 'autodiscover', 'srv:autodiscover', 'autoconfig'], array_keys($checks));
         foreach ($checks as $id => $check) {
             $this->assertContains($check['status'], ['match', 'informational'], "{$id}: ".json_encode($check));
+            $this->assertSame('ok', $check['state'], $id);
         }
         $this->assertSame(['match' => 11, 'mismatch' => 0, 'missing' => 0, 'lookupFailed' => 0, 'informational' => 1, 'expectedUnknown' => 0], $data['summary']);
         $this->assertSame(array_sum($data['summary']), count($data['checks']));
+        $this->assertSame(['ok' => 12, 'missing' => 0, 'different' => 0, 'optional' => 0, 'notVerified' => 0], $data['stateSummary']);
 
         $this->assertSame([
-            'id' => 'mx', 'scope' => 'domain', 'recordName' => 'example.org', 'recordType' => 'MX', 'status' => 'match',
-            'optional' => false, 'expected' => self::HOST, 'found' => [self::HOST], 'guidance' => [], 'reason' => null, 'notes' => [],
+            'id' => 'mx', 'scope' => 'domain', 'group' => 'mailDelivery', 'recordName' => 'example.org', 'recordType' => 'MX', 'status' => 'match', 'state' => 'ok',
+            'optional' => false, 'expected' => self::HOST, 'found' => [self::HOST], 'guidance' => [], 'reason' => null, 'notes' => [], 'tlsa' => null,
         ], $checks['mx']);
-        $this->assertSame('server', $checks['a']['scope']);
+        $this->assertSame(['server', 'server'], [$checks['a']['scope'], $checks['a']['group']]);
+        $this->assertSame(['role' => 'active', 'keyType' => null, 'daneFails' => false], $checks['tlsa:25']['tlsa']);
         $this->assertSame(['3 1 1 '.substr(self::tlsaDigest(), 6)], $checks['tlsa:25']['found']);
         $this->assertTrue($checks['spf']['optional']);
         $this->assertNull($checks['spf']['expected']);

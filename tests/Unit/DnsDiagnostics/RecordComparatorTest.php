@@ -51,7 +51,15 @@ class RecordComparatorTest extends TestCase
     public function test_tlsa_data_is_compared_case_insensitively(): void
     {
         $this->assertSame(['match', ['3 1 1 abcdef'], null, []], self::parts(RecordComparator::tlsa('3 1 1 ABCDEF', ['3 1 1 abcdef'])));
-        $this->assertSame('mismatch', RecordComparator::tlsa('3 1 1 abcdef', ['3 1 1 012345'])->status);
+        $this->assertSame(['match', ['3 1 1 abcdef'], null, []], self::parts(RecordComparator::tlsa('3 1 1 abcdef', ['3 1 1 ABCDEF'])));
+    }
+
+    public function test_a_tlsa_record_is_among_the_published_ones_or_missing(): void
+    {
+        // Feature 015 (legacy dns_diagnostics.php 436-453): a host may publish several TLSA records.
+        $this->assertSame(['match', ['3 1 1 012345', '3 1 1 abcdef'], null, []], self::parts(RecordComparator::tlsa('3 1 1 abcdef', ['3 1 1 012345', '3 1 1 abcdef'])));
+        $this->assertSame(['missing', ['3 1 1 012345'], null, []], self::parts(RecordComparator::tlsa('3 1 1 abcdef', ['3 1 1 012345'])));
+        $this->assertSame(['missing', [], null, []], self::parts(RecordComparator::tlsa('3 1 1 abcdef', [])));
     }
 
     public function test_mx_matches_when_any_exchange_is_the_host(): void

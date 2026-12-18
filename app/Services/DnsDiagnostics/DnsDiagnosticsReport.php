@@ -8,7 +8,8 @@ use Carbon\CarbonImmutable;
 /**
  * The result of one DNS diagnostics run (contract `DnsDiagnosticsResult`, feature 010 FR-045):
  * the checked name, the server facts used, the checks with their summary, the result-level notes
- * and the zone file. Never stored.
+ * and the zone file. Never stored. Feature 015: also the number of checks per state, as mailcow's
+ * count summary shows them (legacy dns_diagnostics.php 462, 479, 574-576).
  */
 final readonly class DnsDiagnosticsReport
 {
@@ -44,6 +45,22 @@ final readonly class DnsDiagnosticsReport
     }
 
     /**
+     * Number of checks per state.
+     *
+     * @return array<string, int>
+     */
+    public function stateSummary(): array
+    {
+        $summary = array_fill_keys(DnsCheckState::STATES, 0);
+
+        foreach ($this->checks as $check) {
+            $summary[$check->state()]++;
+        }
+
+        return $summary;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array
@@ -60,6 +77,7 @@ final readonly class DnsDiagnosticsReport
             'checkedAt' => $this->checkedAt->utc()->toIso8601ZuluString(),
             'serverChecksIncluded' => $this->serverChecksIncluded,
             'summary' => $this->summary(),
+            'stateSummary' => $this->stateSummary(),
             'checks' => array_map(fn (DnsCheckResult $c): array => $c->toArray(), $this->checks),
             'notes' => array_map(fn (DnsCheckMessage $m): array => $m->toArray(), $this->notes),
             'zoneFile' => $this->zoneFile,

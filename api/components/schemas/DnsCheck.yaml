@@ -5,7 +5,7 @@ description: |
   (expanded) form as legacy shows them, SRV records as `<target> <port>` (priority and weight are not
   compared), TLSA records as `<usage> <selector> <matching type> <hex data>`, MX records as the host
   name (the preference is not compared), and TXT records with their strings joined.
-required: [id, scope, recordName, recordType, status, optional, expected, found, guidance, reason, notes]
+required: [id, scope, group, recordName, recordType, status, state, optional, expected, found, guidance, reason, notes, tlsa]
 properties:
   id:
     type: string
@@ -14,9 +14,10 @@ properties:
       Stable check identifier, unique within a result. Server-wide checks: `a`, `ptr:ipv4`, `aaaa`,
       `ptr:ipv6`, `tlsa:25` (the TLSA record of the key the server presents) and
       `tlsa-standby:25-<key type>` (the TLSA record of another key of mailcow's ACME client, for
-      example `tlsa-standby:25-rsa`). Checks of the name: `mx`, `autodiscover`, `srv:autodiscover`,
-      `autoconfig`, `mta-sts`, `mta-sts-record`, `tls-rpt`, `spf`, `dmarc`, `dkim:<selector>`,
-      `srv:pop3`, `srv:pop3s`, `srv:imap`, `srv:imaps`, `srv:submission`, `srv:smtps`, `srv:sieve`.
+      example `tlsa-standby:25-rsa`; several come sorted by key type). Checks of the name: `mx`,
+      `autodiscover`, `srv:autodiscover`, `autoconfig`, `mta-sts`, `mta-sts-record`, `tls-rpt`,
+      `spf`, `dmarc`, `dkim:<selector>`, `srv:pop3`, `srv:pop3s`, `srv:imap`, `srv:imaps`,
+      `srv:submission`, `srv:smtps`, `srv:sieve`.
       When the stored DKIM key cannot be read, its check has the identifier `dkim` and the status
       `expectedUnknown`. Later releases may add identifiers.
     examples: [mx, 'dkim:dkim', 'srv:imaps', 'tlsa:25', 'tlsa-standby:25-rsa']
@@ -40,9 +41,10 @@ properties:
   optional:
     type: boolean
     description: |
-      `true` when the record need not be published: records whose content is up to the operator
-      (SPF, DMARC, TLS reporting), a standby TLSA record, and the active TLSA record as long as the
-      host publishes no TLSA record at all (DANE is not in use).
+      `true` when the record need not be published: SPF and DMARC, whose content is up to the
+      operator, a standby TLSA record, and the active TLSA record as long as the host publishes no
+      TLSA record at all (DANE is not in use). TLS reporting is not optional: mailcow counts a
+      missing record there as missing.
   expected:
     description: |
       The exact expected value in comparison form, or `null` for checks that only give guidance

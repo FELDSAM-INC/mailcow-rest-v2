@@ -4,6 +4,7 @@ namespace Tests\Unit\DnsDiagnostics;
 
 use App\Services\DnsDiagnostics\DnsCheckMessage;
 use App\Services\DnsDiagnostics\DnsCheckResult;
+use App\Services\DnsDiagnostics\DnsCheckTlsa;
 use App\Services\DnsDiagnostics\ZoneFileRenderer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
@@ -14,18 +15,25 @@ use Tests\TestCase;
  * one line per record of the name with absolute owners, MX preference 10, SRV priority 0 and
  * weight 1, quoted and split TXT values, and commented placeholders for SPF, DMARC and TLS
  * reporting without values. Every rendering passes `named-checkzone` (BIND 9) behind a minimal SOA
- * and NS header, because a record list for import carries none (as legacy's).
+ * and NS header, because a record list for import carries none (as legacy's). Feature 015 (legacy
+ * dns_diagnostics.php 533-570): like legacy, every checked record inside the name is part of the
+ * zone, also the server-wide ones of an administrator's run (the host name's addresses and both
+ * TLSA records), in the order of the checks.
  */
 class ZoneFileRendererTest extends TestCase
 {
+    private const ACTIVE_TLSA = '3 1 1 2222222222222222222222222222222222222222222222222222222222222222';
+
+    private const STANDBY_TLSA = '3 1 1 1111111111111111111111111111111111111111111111111111111111111111';
+
     private const LONG_KEY = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6ebjqiSHfgf9aldl8sqG5NWIkbV3h/slVCnGVmjTLRNhf5jFUfuLxIt4xvn7HJujSfR2EPGXKHuYGaVp1lsJxyZVasL31ks8DcF2QbkxCDvgaXEmBNSD4mlOwOWJ8DcTcsxQRx+s8QZGyvRo4XVguQYvO5r21n+hAqqXbkr5s6LI+Um3iqq9VEqH/7AIjUgg2uCxRLmqbc5cE/GKoADWm0ZxvIArgR10SWERPBpa/egthIvXsNIj9e95DLgANz4cfYE6f+/LQ/QJOS5uT7bx39lpAG8ZMrThVKbEdmhQdOU2K2mHO1EMsI9U43YsaLDiE2qNN/W6wQ+NnXbu9N+ZrQIDAQAB';
 
     /**
      * @param  list<string>  $found
      */
-    private static function check(string $id, string $scope, string $name, string $type, string $status, ?string $expected, array $found = [], bool $optional = false): DnsCheckResult
+    private static function check(string $id, string $scope, string $name, string $type, string $status, ?string $expected, array $found = [], bool $optional = false, ?DnsCheckTlsa $tlsa = null): DnsCheckResult
     {
-        return new DnsCheckResult($id, $scope, $name, $type, $status, $optional, $expected, $found, [], null, []);
+        return new DnsCheckResult($id, $scope, $name, $type, $status, $optional, $expected, $found, [], null, [], $tlsa);
     }
 
     /**
@@ -38,7 +46,10 @@ class ZoneFileRendererTest extends TestCase
         return [
             self::check('a', 'server', 'mail.example.org', 'A', 'match', '192.0.2.10', ['192.0.2.10']),
             self::check('ptr:ipv4', 'server', '10.2.0.192.in-addr.arpa', 'PTR', 'match', 'mail.example.org'),
-            self::check('tlsa:25', 'server', '_25._tcp.mail.example.org', 'TLSA', 'match', '3 1 1 abcdef0123'),
+            self::check('aaaa', 'server', 'mail.example.org', 'AAAA', 'missing', '2001:0db8:0000:0000:0000:0000:0000:0010'),
+            self::check('ptr:ipv6', 'server', '0.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa', 'PTR', 'missing', 'mail.example.org'),
+            self::check('tlsa:25', 'server', '_25._tcp.mail.example.org', 'TLSA', 'match', self::ACTIVE_TLSA, [self::ACTIVE_TLSA], false, new DnsCheckTlsa('active', 'ecdsa')),
+            self::check('tlsa-standby:25-rsa', 'server', '_25._tcp.mail.example.org', 'TLSA', 'missing', self::STANDBY_TLSA, [self::ACTIVE_TLSA], true, new DnsCheckTlsa('standby', 'rsa')),
             self::check('mx', 'domain', $name, 'MX', 'missing', 'mail.example.org'),
             self::check('autodiscover', 'domain', "autodiscover.{$name}", 'CNAME', 'match', 'mail.example.org'),
             self::check('srv:autodiscover', 'domain', "_autodiscover._tcp.{$name}", 'SRV', 'mismatch', 'mail.example.org 443'),
@@ -74,10 +85,36 @@ class ZoneFileRendererTest extends TestCase
         $this->assertSame('v=DKIM1;k=rsa;t=s;s=email;p='.self::LONG_KEY, implode('', $strings[1]));
         $this->assertLessThanOrEqual(255, max(array_map('strlen', $strings[1])));
 
-        // Server-wide records are left out, also the host name inside the domain.
+        // Like legacy: the server-wide records inside the name, with both TLSA records; the reverse
+        // names lie outside every name.
+        $this->assertSame([
+            "mail.example.org.\tIN\tA\t192.0.2.10",
+            "mail.example.org.\tIN\tAAAA\t2001:0db8:0000:0000:0000:0000:0000:0010",
+            "_25._tcp.mail.example.org.\tIN\tTLSA\t".self::ACTIVE_TLSA,
+            "_25._tcp.mail.example.org.\tIN\tTLSA\t".self::STANDBY_TLSA,
+            "example.org.\tIN\tMX\t10 mail.example.org.",
+        ], array_slice($lines, 1, 5));
         $this->assertStringNotContainsString('in-addr.arpa', $zone);
-        $this->assertStringNotContainsString('_25._tcp', $zone);
+        $this->assertStringNotContainsString('ip6.arpa', $zone);
+    }
+
+    public function test_server_wide_records_outside_the_name_are_left_out(): void
+    {
+        $zone = (new ZoneFileRenderer)->render('other.example', self::checks('other.example', true));
+
         $this->assertStringNotContainsString("mail.example.org.\tIN\tA", $zone);
+        $this->assertStringNotContainsString('TLSA', $zone);
+        $this->assertStringContainsString("other.example.\tIN\tMX\t10 mail.example.org.", $zone);
+    }
+
+    public function test_an_unreadable_certificate_leaves_only_the_active_tlsa_record_out(): void
+    {
+        $zone = (new ZoneFileRenderer)->render('example.org', [
+            self::check('tlsa:25', 'server', '_25._tcp.mail.example.org', 'TLSA', 'expectedUnknown', null, [], false, new DnsCheckTlsa('active', null)),
+            self::check('tlsa-standby:25-rsa', 'server', '_25._tcp.mail.example.org', 'TLSA', 'missing', self::STANDBY_TLSA, [], true, new DnsCheckTlsa('standby', 'rsa')),
+        ]);
+
+        $this->assertSame("\$ORIGIN example.org.\n_25._tcp.mail.example.org.\tIN\tTLSA\t".self::STANDBY_TLSA."\n", $zone);
     }
 
     public function test_placeholders_for_spf_dmarc_and_tls_reporting_without_values(): void

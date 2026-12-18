@@ -7,7 +7,7 @@ namespace App\Services\DnsDiagnostics;
  * record name and type, the expected value in comparison form (null for guidance-only checks and
  * when it is unknown), the comparison to apply, its guidance, the reason why the expected value is
  * unknown, and comparison data (the DKIM public key, the MTA-STS policy identifier, the SRV target
- * and port).
+ * and port). A TLSA check also says which key its record belongs to (feature 015).
  *
  * POP3 and POP3S are looked up even on their standard ports: a null service record (target `.`)
  * there is the expected value (`nullServiceRecordAllowed`); without one, a check on a standard port
@@ -36,5 +36,12 @@ final readonly class ExpectedCheck
         public array $data = [],
         public bool $nullServiceRecordAllowed = false,
         public bool $onlyWithNullServiceRecord = false,
+        public ?DnsCheckTlsa $tlsa = null,
     ) {}
+
+    /** The group mailcow lists the record in (feature 015). */
+    public function group(): string
+    {
+        return DnsCheckGroup::of($this->recordType, $this->recordName);
+    }
 }

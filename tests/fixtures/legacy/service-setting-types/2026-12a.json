@@ -1,0 +1,1743 @@
+{
+ "generator": "scripts/legacy/generate-service-setting-type-goldens.sh 2026-12a (do not edit: regenerate)",
+ "images": {
+  "php": "ghcr.io/mailcow/phpfpm:8.5.14-1",
+  "pm": "ghcr.io/mailcow/acme:2.00"
+ },
+ "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+ "php": "8.5.14",
+ "python": "3.14.11",
+ "results": {
+  "bool-empty": {
+   "normalize": null,
+   "supports": true
+  },
+  "bool-false": {
+   "normalize": "n",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-float-1": {
+   "normalize": "y",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-int-0": {
+   "normalize": "n",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-int-1": {
+   "normalize": "y",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-int-2": {
+   "normalize": null,
+   "supports": true
+  },
+  "bool-list": {
+   "normalize": null,
+   "supports": true
+  },
+  "bool-maybe": {
+   "normalize": null,
+   "supports": true
+  },
+  "bool-n": {
+   "normalize": "n",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-newline": {
+   "normalize": "y",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-no": {
+   "normalize": "n",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-null": {
+   "normalize": null,
+   "supports": true
+  },
+  "bool-on": {
+   "normalize": null,
+   "supports": true
+  },
+  "bool-one": {
+   "normalize": "y",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-padded": {
+   "normalize": "y",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-true": {
+   "normalize": "y",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-upper-y": {
+   "normalize": "y",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-upper-yes": {
+   "normalize": "y",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-word-false": {
+   "normalize": "n",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-word-true": {
+   "normalize": "y",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-y": {
+   "normalize": "y",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-yes": {
+   "normalize": "y",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "bool-yy": {
+   "normalize": null,
+   "supports": true
+  },
+  "bool-zero": {
+   "normalize": "n",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "choice-bool-values": {
+   "choices": [
+    "1"
+   ],
+   "normalize": "1",
+   "pmAccepts": false,
+   "supports": true
+  },
+  "choice-bool-values-word": {
+   "choices": [
+    "1"
+   ],
+   "normalize": null,
+   "supports": true
+  },
+  "choice-float-values": {
+   "choices": [
+    "1.5"
+   ],
+   "normalize": "1.5",
+   "pmAccepts": false,
+   "supports": true
+  },
+  "choice-from-list-listed": {
+   "choices": [
+    "a",
+    "b"
+   ],
+   "normalize": "b",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "choice-from-list-unlisted": {
+   "choices": [
+    "a",
+    "b"
+   ],
+   "normalize": null,
+   "supports": true
+  },
+  "choice-from-map-bad-key": {
+   "choices": [
+    "dns_cf",
+    "dns_he",
+    "dns_nofields"
+   ],
+   "normalize": null,
+   "supports": true
+  },
+  "choice-from-map-empty": {
+   "choices": [
+    "dns_cf",
+    "dns_he",
+    "dns_nofields"
+   ],
+   "normalize": null,
+   "supports": true
+  },
+  "choice-from-map-listed": {
+   "choices": [
+    "dns_cf",
+    "dns_he",
+    "dns_nofields"
+   ],
+   "normalize": "dns_cf",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "choice-from-map-other-case": {
+   "choices": [
+    "dns_cf",
+    "dns_he",
+    "dns_nofields"
+   ],
+   "normalize": "dns_he",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "choice-from-map-unlisted": {
+   "choices": [
+    "dns_cf",
+    "dns_he",
+    "dns_nofields"
+   ],
+   "normalize": null,
+   "supports": true
+  },
+  "choice-from-map-without-fields": {
+   "choices": [
+    "dns_cf",
+    "dns_he",
+    "dns_nofields"
+   ],
+   "normalize": "dns_nofields",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "choice-from-missing": {
+   "choices": null,
+   "normalize": null,
+   "supports": true
+  },
+  "choice-from-scalar": {
+   "choices": null,
+   "normalize": null,
+   "supports": true
+  },
+  "choice-int-values": {
+   "choices": [
+    "1",
+    "2"
+   ],
+   "normalize": "1",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "choice-invalid-value-chosen": {
+   "choices": [
+    "ok"
+   ],
+   "normalize": null,
+   "supports": true
+  },
+  "choice-invalid-values": {
+   "choices": [
+    "ok"
+   ],
+   "normalize": "ok",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "choice-leading-hyphen": {
+   "choices": [],
+   "normalize": null,
+   "supports": true
+  },
+  "choice-no-values": {
+   "choices": null,
+   "normalize": null,
+   "supports": true
+  },
+  "choice-values-empty": {
+   "choices": [
+    "ecdsa",
+    "rsa"
+   ],
+   "normalize": null,
+   "supports": true
+  },
+  "choice-values-int": {
+   "choices": [
+    "ecdsa",
+    "rsa"
+   ],
+   "normalize": null,
+   "supports": true
+  },
+  "choice-values-list": {
+   "choices": [
+    "ecdsa",
+    "rsa"
+   ],
+   "normalize": null,
+   "supports": true
+  },
+  "choice-values-listed": {
+   "choices": [
+    "ecdsa",
+    "rsa"
+   ],
+   "normalize": "ecdsa",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "choice-values-other-case": {
+   "choices": [
+    "ecdsa",
+    "rsa"
+   ],
+   "normalize": "rsa",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "choice-values-padded": {
+   "choices": [
+    "ecdsa",
+    "rsa"
+   ],
+   "normalize": "rsa",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "choice-values-unlisted": {
+   "choices": [
+    "ecdsa",
+    "rsa"
+   ],
+   "normalize": null,
+   "supports": true
+  },
+  "choice-values-win-over-from": {
+   "choices": [
+    "x"
+   ],
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-ampersand": {
+   "credentialKeys": [
+    "A"
+   ],
+   "misfits": [],
+   "normalize": "A=a&b",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-backslash": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-backticks": {
+   "credentialKeys": [
+    "A"
+   ],
+   "misfits": [],
+   "normalize": "A=`id`",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-brace": {
+   "credentialKeys": [
+    "A"
+   ],
+   "misfits": [],
+   "normalize": "A=${HOME}",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-command-substitution": {
+   "credentialKeys": [
+    "A"
+   ],
+   "misfits": [],
+   "normalize": "A=$(id)",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-comment-and-blank": {
+   "credentialKeys": [
+    "CF_Token",
+    "CF_Email"
+   ],
+   "misfits": [],
+   "normalize": "CF_Token=1\nCF_Email=2",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-crlf": {
+   "credentialKeys": [
+    "CF_Token",
+    "CF_Email"
+   ],
+   "misfits": [],
+   "normalize": "CF_Token=1\nCF_Email=2",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-del": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-digit-first": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-dot-name": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-double-quotes": {
+   "credentialKeys": [
+    "CF_Token"
+   ],
+   "misfits": [],
+   "normalize": "CF_Token=\"quoted\"",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-duplicate-name": {
+   "credentialKeys": [
+    "A",
+    "A"
+   ],
+   "misfits": [],
+   "normalize": "A=1\nA=2",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-empty": {
+   "credentialKeys": [],
+   "misfits": [],
+   "normalize": "",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-empty-value": {
+   "credentialKeys": [
+    "CF_Token"
+   ],
+   "misfits": [],
+   "normalize": "CF_Token=",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-equals-in-value": {
+   "credentialKeys": [
+    "A"
+   ],
+   "misfits": [],
+   "normalize": "A=b=c",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-export": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-fields-case-differs": {
+   "credentialKeys": [
+    "cf_token"
+   ],
+   "misfits": [],
+   "normalize": "cf_token=abc",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": [
+    "cf_token"
+   ]
+  },
+  "credentials-fields-entry-without-fields": {
+   "credentialKeys": [
+    "CF_Token"
+   ],
+   "misfits": [],
+   "normalize": "CF_Token=abc",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": [
+    "CF_Token"
+   ]
+  },
+  "credentials-fields-known": {
+   "credentialKeys": [
+    "CF_Token"
+   ],
+   "misfits": [],
+   "normalize": "CF_Token=abc",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-fields-list-is-missing": {
+   "credentialKeys": [
+    "Anything"
+   ],
+   "misfits": [],
+   "normalize": "Anything=1",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-fields-name-of-other-entry": {
+   "credentialKeys": [
+    "HE_Username"
+   ],
+   "misfits": [],
+   "normalize": "HE_Username=x",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": [
+    "HE_Username"
+   ]
+  },
+  "credentials-fields-no-names-from": {
+   "credentialKeys": [
+    "Anything"
+   ],
+   "misfits": [],
+   "normalize": "Anything=1",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-fields-nothing-selected": {
+   "credentialKeys": [
+    "CF_Token",
+    "Other"
+   ],
+   "misfits": [],
+   "normalize": "CF_Token=abc\nOther=1",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-fields-secret-anything": {
+   "credentialKeys": [
+    "CF_Token"
+   ],
+   "misfits": [],
+   "normalize": "CF_Token=$(id);`x`|\"y\"",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-fields-selected-case-differs": {
+   "credentialKeys": [
+    "CF_Token"
+   ],
+   "misfits": [],
+   "normalize": "CF_Token=abc",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": [
+    "CF_Token"
+   ]
+  },
+  "credentials-fields-text-address": {
+   "credentialKeys": [
+    "CF_Email"
+   ],
+   "misfits": [],
+   "normalize": "CF_Email=a@b.c,d",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-fields-text-and-url-misfit": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-fields-text-empty": {
+   "credentialKeys": [
+    "CF_Email"
+   ],
+   "misfits": [],
+   "normalize": "CF_Email=",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-fields-text-leading-hyphen": {
+   "credentialKeys": [
+    "CF_Email"
+   ],
+   "misfits": {
+    "CF_Email": "text"
+   },
+   "normalize": "CF_Email=-bad",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-fields-text-slash": {
+   "credentialKeys": [
+    "CF_Email"
+   ],
+   "misfits": {
+    "CF_Email": "text"
+   },
+   "normalize": "CF_Email=a/b",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-fields-unknown-name": {
+   "credentialKeys": [
+    "CF_Token",
+    "Other",
+    "Another"
+   ],
+   "misfits": [],
+   "normalize": "CF_Token=abc\nOther=1\nAnother=2",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": [
+    "Other",
+    "Another"
+   ]
+  },
+  "credentials-fields-unlisted-entry": {
+   "credentialKeys": [
+    "CF_Token"
+   ],
+   "misfits": [],
+   "normalize": "CF_Token=abc",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": [
+    "CF_Token"
+   ]
+  },
+  "credentials-fields-url-dot-dot": {
+   "credentialKeys": [
+    "CF_Api"
+   ],
+   "misfits": {
+    "CF_Api": "url"
+   },
+   "normalize": "CF_Api=https://api.example.org/../x",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-fields-url-empty": {
+   "credentialKeys": [
+    "CF_Api"
+   ],
+   "misfits": [],
+   "normalize": "CF_Api=",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-fields-url-http": {
+   "credentialKeys": [
+    "CF_Api"
+   ],
+   "misfits": {
+    "CF_Api": "url"
+   },
+   "normalize": "CF_Api=http://api.example.org",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-fields-url-https": {
+   "credentialKeys": [
+    "CF_Api"
+   ],
+   "misfits": [],
+   "normalize": "CF_Api=https://api.example.org/v1",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-hyphen-name": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-indented": {
+   "credentialKeys": [
+    "A",
+    "B"
+   ],
+   "misfits": [],
+   "normalize": "A=1\nB=2",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-int": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-line-separator": {
+   "credentialKeys": [
+    "A"
+   ],
+   "misfits": [],
+   "normalize": "A=x B=y",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-lines-50": {
+   "credentialKeys": [
+    "K1",
+    "K2",
+    "K3",
+    "K4",
+    "K5",
+    "K6",
+    "K7",
+    "K8",
+    "K9",
+    "K10",
+    "K11",
+    "K12",
+    "K13",
+    "K14",
+    "K15",
+    "K16",
+    "K17",
+    "K18",
+    "K19",
+    "K20",
+    "K21",
+    "K22",
+    "K23",
+    "K24",
+    "K25",
+    "K26",
+    "K27",
+    "K28",
+    "K29",
+    "K30",
+    "K31",
+    "K32",
+    "K33",
+    "K34",
+    "K35",
+    "K36",
+    "K37",
+    "K38",
+    "K39",
+    "K40",
+    "K41",
+    "K42",
+    "K43",
+    "K44",
+    "K45",
+    "K46",
+    "K47",
+    "K48",
+    "K49",
+    "K50"
+   ],
+   "misfits": [],
+   "normalize": "K1=v\nK2=v\nK3=v\nK4=v\nK5=v\nK6=v\nK7=v\nK8=v\nK9=v\nK10=v\nK11=v\nK12=v\nK13=v\nK14=v\nK15=v\nK16=v\nK17=v\nK18=v\nK19=v\nK20=v\nK21=v\nK22=v\nK23=v\nK24=v\nK25=v\nK26=v\nK27=v\nK28=v\nK29=v\nK30=v\nK31=v\nK32=v\nK33=v\nK34=v\nK35=v\nK36=v\nK37=v\nK38=v\nK39=v\nK40=v\nK41=v\nK42=v\nK43=v\nK44=v\nK45=v\nK46=v\nK47=v\nK48=v\nK49=v\nK50=v",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-lines-51": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-list": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-lone-cr": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-name-64": {
+   "credentialKeys": [
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "misfits": [],
+   "normalize": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=x",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-name-65": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-nbsp-in-value": {
+   "credentialKeys": [
+    "A"
+   ],
+   "misfits": [],
+   "normalize": "A=x y",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-newline-then-key": {
+   "credentialKeys": [
+    "A",
+    "LD_PRELOAD"
+   ],
+   "misfits": [],
+   "normalize": "A=x\nLD_PRELOAD=/tmp/x",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-no-equals": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-not-utf8": {
+   "credentialKeys": [
+    "A"
+   ],
+   "misfits": [],
+   "normalize": {
+    "$b64": "QT3/"
+   },
+   "pmAccepts": null,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-nul": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-one": {
+   "credentialKeys": [
+    "CF_Token"
+   ],
+   "misfits": [],
+   "normalize": "CF_Token=abc123",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-only-comment": {
+   "credentialKeys": [],
+   "misfits": [],
+   "normalize": "",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-pipe": {
+   "credentialKeys": [
+    "A"
+   ],
+   "misfits": [],
+   "normalize": "A=a|b",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-redirect": {
+   "credentialKeys": [
+    "A"
+   ],
+   "misfits": [],
+   "normalize": "A=a>b",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-semicolon": {
+   "credentialKeys": [
+    "A"
+   ],
+   "misfits": [],
+   "normalize": "A=a;b",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-single-quotes": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-space-in-value": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-spaces-around-equals": {
+   "credentialKeys": [
+    "CF_Token"
+   ],
+   "misfits": [],
+   "normalize": "CF_Token=abc123",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-tab": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-trailing-comment": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-umlaut": {
+   "credentialKeys": [
+    "A"
+   ],
+   "misfits": [],
+   "normalize": "A=ä",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-unicode-name": {
+   "normalize": null,
+   "supports": true
+  },
+  "credentials-value-1024": {
+   "credentialKeys": [
+    "A"
+   ],
+   "misfits": [],
+   "normalize": "A=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "pmAccepts": true,
+   "supports": true,
+   "unknownNames": []
+  },
+  "credentials-value-1025": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-angle": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-apostrophe": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-comma": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-dot-start": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-double-at": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-empty": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-hyphen-tld": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-idn": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-inner-newline": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-ip-literal": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-localhost": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-mixed-case": {
+   "normalize": "Admin@Example.ORG",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "email-no-at": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-padded": {
+   "normalize": "admin@example.org",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "email-percent": {
+   "normalize": "a%b@example.org",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "email-plain": {
+   "normalize": "admin@example.org",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "email-plus": {
+   "normalize": "a+b@example.org",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "email-punycode": {
+   "normalize": "a@xn--mnchen-3ya.de",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "email-short": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-space": {
+   "normalize": null,
+   "supports": true
+  },
+  "email-trailing-newline": {
+   "normalize": "a@example.org",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "email-underscore-domain": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-bool": {
+   "normalize": "y",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-comma-in-entry": {
+   "normalize": "a.example.org,b.example.org",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-command": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-double-dot": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-empty": {
+   "normalize": "",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-empty-entries": {
+   "normalize": "a.example.org,b.example.org",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-empty-list": {
+   "normalize": "",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-every-domain": {
+   "normalize": "imap.*",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-host-253": {
+   "normalize": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.a",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-host-254": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-idn": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-ipv4": {
+   "normalize": "192.0.2.1",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-ipv6-literal": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-label-63": {
+   "normalize": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.org",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-label-64": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-leading-hyphen": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-list": {
+   "normalize": "smtp.example.org,imap.example.org",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-list-with-int": {
+   "normalize": "a.example.org,5",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-nested-list": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-newline": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-nul": {
+   "normalize": "a.example.org",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-punycode": {
+   "normalize": "xn--mnchen-3ya.de",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-quote": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-semicolon": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-single-label": {
+   "normalize": "mail",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-space-inside": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-star-inside": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-star-star": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-string": {
+   "normalize": "smtp.example.org,imap.example.org",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-tab": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-total-2048": {
+   "normalize": "aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.org,aaaaaaaaaaa.orga",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-total-2049": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-trailing-dot": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-trailing-hyphen": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-underscore": {
+   "normalize": null,
+   "supports": true
+  },
+  "hosts-upper-every-domain": {
+   "normalize": "a.example.org.*",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-wildcard": {
+   "normalize": "*.example.org",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-wildcard-and-name": {
+   "normalize": "*.example.org,example.org",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "hosts-wildcard-tld": {
+   "normalize": null,
+   "supports": true
+  },
+  "missing-type": {
+   "normalize": null,
+   "supports": false
+  },
+  "pem-crlf": {
+   "normalize": "-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "pem-eleven": {
+   "normalize": null,
+   "supports": true
+  },
+  "pem-empty": {
+   "normalize": "",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "pem-int": {
+   "normalize": null,
+   "supports": true
+  },
+  "pem-key-only": {
+   "normalize": null,
+   "supports": true
+  },
+  "pem-leading-text": {
+   "normalize": null,
+   "supports": true
+  },
+  "pem-list": {
+   "normalize": null,
+   "supports": true
+  },
+  "pem-not-a-certificate": {
+   "normalize": null,
+   "supports": true
+  },
+  "pem-nul": {
+   "normalize": "-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "pem-one": {
+   "normalize": "-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "pem-one-line": {
+   "normalize": null,
+   "supports": true
+  },
+  "pem-padded": {
+   "normalize": "-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "pem-space-in-body": {
+   "normalize": null,
+   "supports": true
+  },
+  "pem-ten": {
+   "normalize": "-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "pem-too-long": {
+   "normalize": null,
+   "supports": true
+  },
+  "pem-trailing-text": {
+   "normalize": null,
+   "supports": true
+  },
+  "pem-trusted-certificate": {
+   "normalize": null,
+   "supports": true
+  },
+  "pem-two": {
+   "normalize": "-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUR2pMD1mbg9UzAwNBKH4Z81A/4S4wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGIxHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGIwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYjEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABDuzzTdnRzJ1MqneP2fJ\n5elXrkmvrvAsRElDcNr14uWnXrmxm/HtyM3QU48VKnEInm5OxLcM6BVfhhRUdCBn\npO+jUzBRMB0GA1UdDgQWBBR45KBBglzyuZGgpn1Bv4eqLdV0ajAfBgNVHSMEGDAW\ngBR45KBBglzyuZGgpn1Bv4eqLdV0ajAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIEdRReZfEEnZEA8uw3oqzSaEZsHPFgvaIno2SKwlMZtuAiEAgHGv\nDr1Bu0ge7/u4K7idHfoP0OlsXlFoJaIXg5nUAX8=\n-----END CERTIFICATE-----",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "pem-two-blank-line": {
+   "normalize": "-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUEod/aDZZKHcSvG7khguZgsbr3g0wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGExHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGEwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYTEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFI2FTlcmjwzCMxIqinN\nOSlVbmeFiZnAEKleKE7Uu8naHw3Fmyt2TMTDll0uOIzgAUCdpb7GM/ZQzBPenXM7\nR66jUzBRMB0GA1UdDgQWBBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAfBgNVHSMEGDAW\ngBQOgRQbXpJ14/ZxVX1zcvE7Mk/UBjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIHGTjVJA9dA64gYbf0aUXcQkTZFE6+2Ni6Gx5jy+E8g6AiEAwBSC\nUD98IfPTfG1CY6s5Q1ASpB0zmgoY7MbpFb8JjBw=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIByTCCAW+gAwIBAgIUR2pMD1mbg9UzAwNBKH4Z81A/4S4wCgYIKoZIzj0EAwIw\nOjEaMBgGA1UECgwRRXhhbXBsZSBUZXN0IENBIGIxHDAaBgNVBAMME0V4YW1wbGUg\nVGVzdCBSb290IGIwHhcNMjYxMjE4MTg1NDQxWhcNMzYxMjE1MTg1NDQxWjA6MRow\nGAYDVQQKDBFFeGFtcGxlIFRlc3QgQ0EgYjEcMBoGA1UEAwwTRXhhbXBsZSBUZXN0\nIFJvb3QgYjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABDuzzTdnRzJ1MqneP2fJ\n5elXrkmvrvAsRElDcNr14uWnXrmxm/HtyM3QU48VKnEInm5OxLcM6BVfhhRUdCBn\npO+jUzBRMB0GA1UdDgQWBBR45KBBglzyuZGgpn1Bv4eqLdV0ajAfBgNVHSMEGDAW\ngBR45KBBglzyuZGgpn1Bv4eqLdV0ajAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49\nBAMCA0gAMEUCIEdRReZfEEnZEA8uw3oqzSaEZsHPFgvaIno2SKwlMZtuAiEAgHGv\nDr1Bu0ge7/u4K7idHfoP0OlsXlFoJaIXg5nUAX8=\n-----END CERTIFICATE-----",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "pem-whitespace": {
+   "normalize": "",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "pem-with-key": {
+   "normalize": null,
+   "supports": true
+  },
+  "secret-all-punctuation": {
+   "normalize": "ab+/=_-cd",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "secret-backslash": {
+   "normalize": null,
+   "supports": true
+  },
+  "secret-dollar": {
+   "normalize": null,
+   "supports": true
+  },
+  "secret-dot": {
+   "normalize": null,
+   "supports": true
+  },
+  "secret-empty": {
+   "normalize": "",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "secret-inner-newline": {
+   "normalize": null,
+   "supports": true
+  },
+  "secret-int": {
+   "normalize": "12345678",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "secret-length-512": {
+   "normalize": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "secret-length-513": {
+   "normalize": null,
+   "supports": true
+  },
+  "secret-length-7": {
+   "normalize": null,
+   "supports": true
+  },
+  "secret-length-8": {
+   "normalize": "abcdefgh",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "secret-not-utf8": {
+   "normalize": null,
+   "supports": true
+  },
+  "secret-padded": {
+   "normalize": "abcdefgh",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "secret-quote": {
+   "normalize": null,
+   "supports": true
+  },
+  "secret-space": {
+   "normalize": null,
+   "supports": true
+  },
+  "secret-trailing-newline": {
+   "normalize": "abcdefgh",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "secret-umlaut": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-all-punctuation": {
+   "normalize": "a.b_c~d:e+f/g=h-i",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "text-at": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-backslash": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-comma": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-dollar": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-empty": {
+   "normalize": "",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "text-hash": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-inner-newline": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-int": {
+   "normalize": "42",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "text-length-256": {
+   "normalize": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "text-length-257": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-not-utf8": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-nul": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-padded": {
+   "normalize": "kid",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "text-plain": {
+   "normalize": "kid_123",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "text-quote": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-semicolon": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-space": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-tab": {
+   "normalize": null,
+   "supports": true
+  },
+  "text-trailing-newline": {
+   "normalize": "a",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "text-umlaut": {
+   "normalize": null,
+   "supports": true
+  },
+  "unknown-type": {
+   "normalize": null,
+   "supports": false
+  },
+  "url-angle-brackets": {
+   "normalize": "https://example.org/<x>",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-at-in-path": {
+   "normalize": "https://example.org/@evil.example",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-backslash": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-backtick": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-bool": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-data": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-del": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-dot": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-dot-dot": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-dot-dot-end": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-dot-dot-fragment": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-dot-dot-query": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-dots-in-name": {
+   "normalize": "https://example.org/a..b",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-double-quote": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-double-scheme": {
+   "normalize": "https://https://example.org/",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-empty": {
+   "normalize": "",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-encoded-dot-upper": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-encoded-dots": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-encoded-newline": {
+   "normalize": "https://example.org/%0a",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-file": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-ftp": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-http": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-https": {
+   "normalize": "https://acme.example.org/directory",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-hyphen-host": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-idn": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-inner-newline": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-int": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-ipv4": {
+   "normalize": "https://192.0.2.1/dir",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-ipv6": {
+   "normalize": "https://[::1]/dir",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-ipv6-port": {
+   "normalize": "https://[2001:db8::1]:8443/dir",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-ipv6-unclosed": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-ipv6-zone": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-javascript": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-length-2048": {
+   "normalize": "https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-length-2049": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-list": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-localhost": {
+   "normalize": "https://localhost/",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-nbsp": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-no-host": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-not-utf8": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-padded": {
+   "normalize": "https://example.org/",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-port-empty": {
+   "normalize": "https://example.org:/",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-port-too-large": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-punycode": {
+   "normalize": "https://xn--mnchen-3ya.de/",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-query-fragment": {
+   "normalize": "https://example.org:8443/dir?x=1#frag",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-question-only": {
+   "normalize": "https://example.org?x",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-scheme-only": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-scheme-relative": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-semicolon-dots": {
+   "normalize": "https://example.org/..;/x",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-single-label": {
+   "normalize": "https://a",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-single-quote": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-space-in-host": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-space-in-path": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-tab": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-trailing-dot-host": {
+   "normalize": "https://example.org./",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-trailing-newline": {
+   "normalize": "https://example.org/",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-underscore-host": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-upper-encoded-dots": {
+   "normalize": null,
+   "supports": true
+  },
+  "url-upper-scheme": {
+   "normalize": "HTTPS://ACME.example.org/dir",
+   "pmAccepts": true,
+   "supports": true
+  },
+  "url-userinfo": {
+   "normalize": "https://user:pass@example.org/",
+   "pmAccepts": true,
+   "supports": true
+  }
+ },
+ "sources": {
+  "data/Dockerfiles/pm/mailcow_pm/Types.py": "fbf745b8dbfa61dbf28eb98a103f45f7681eeaf3cffc577e517088935cd6120b",
+  "data/web/inc/lib/mailcow/ServiceSettings/Types.php": "d60cd0e01aada0d7a26154ceb02eb8bdcef419618d8481d2d5f356e46ea8ca8e"
+ },
+ "tag": "2026-12a"
+}

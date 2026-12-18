@@ -74,6 +74,12 @@ test('the suite runs in parts on every schema, and one job per schema joins them
   assert.match(parts, /part: \[1, 2, 3, 4\]/)
   assert.match(parts, /PHPUNIT_SHARD: \$\{\{ matrix\.part \}\}\/4/)
   assert.match(parts, /composer test:shard/)
+  // Every PHPUnit run rewrites the coverage report, so the part's report is kept before any other run.
+  const kept = parts.indexOf('name: contract-coverage-${{ env.MAILCOW_SCHEMA }}-part-${{ matrix.part }}')
+  assert.ok(kept > parts.indexOf('composer test:shard'))
+  for (const later of ['composer test:performance', 'vendor/bin/phpunit --group idp']) {
+    assert.ok(parts.indexOf(later) > kept, `${later} must run after the part's report is kept`)
+  }
   // A failed part must fail the joining job instead of leaving it skipped, which counts as passed.
   assert.match(complete, /^    if: always\(\)$/m)
   assert.match(complete, /if: needs\.tests\.result != 'success'\n        run: \|\n(?:          .*\n)*?          exit 1/)

@@ -200,6 +200,14 @@ jobs:
         if: failure() && steps.phpunit.outcome == 'failure'
         run: |
           sed -nE 's/^[0-9]+\) (Tests\\[A-Za-z0-9_\\]+::[A-Za-z0-9_]+).*/::error::PHPUnit failed in \1/p' "$RUNNER_TEMP/phpunit.log"
+      # Before the runs below: every PHPUnit run writes this report anew, and theirs would replace
+      # the part's.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: contract-coverage-${{ env.MAILCOW_SCHEMA }}-part-${{ matrix.part }}
+          path: build/contract/coverage.json
+          if-no-files-found: ignore
       - name: composer test:performance
         if: vars.PERFORMANCE_CHECKS_ENABLED == 'true' && matrix.part == 1
         run: |
@@ -217,12 +225,6 @@ jobs:
             -e DBHOST=mariadb -e DBUSER=mailcow -e DBPASS=mailcow -e DBROOT=root \
             -e REDISHOST=redis -e REDISPASS=devredispass \
             "$DEV_IMAGE" vendor/bin/phpunit --group idp
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: contract-coverage-${{ env.MAILCOW_SCHEMA }}-part-${{ matrix.part }}
-          path: build/contract/coverage.json
-          if-no-files-found: ignore
 
   # One result per schema for the four parts above, under the name the single job had, and the
   # contract coverage check on their joined reports: a part alone covers only its own operations.

@@ -88,7 +88,8 @@ return [
     |----------------------------------------------------------------------
     */
 
-    // Stock dockerapi generates a new self-signed certificate on its private network.
+    // Stock dockerapi is reached without certificate verification, as mailcow's own containers
+    // reach it (docs/security-checks.md). The CA file applies to a custom endpoint only.
     'dockerapi' => [
         'url' => rtrim((string) Env::get('RESTV2_DOCKERAPI_URL', 'https://dockerapi:443'), '/'),
         'ca_file' => Env::get('RESTV2_DOCKERAPI_CA_FILE'),

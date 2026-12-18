@@ -150,26 +150,45 @@ class HttpDockerApiClientTest extends TestCase
         }
     }
 
-    public function test_a_command_with_a_raw_password_always_verifies_the_stock_peer(): void
+    public function test_a_command_with_a_raw_password_reaches_the_stock_peer_as_mailcow_does(): void
     {
         $this->fake(['type' => 'success']);
         $command = ['cmd' => 'rspamd', 'task' => 'worker_password', 'raw' => 'fixture'];
         $this->assertTrue($this->client()->exec('rspamd-mailcow', $command)->isSuccess());
-        $this->assertSame([true, true], array_column($this->options, 'verify'));
+        $this->assertSame([false, false], array_column($this->options, 'verify'));
     }
 
-    public function test_a_configured_ca_applies_even_to_the_stock_endpoint(): void
+    public function test_a_configured_ca_does_not_apply_to_the_stock_endpoint(): void
     {
-        config(['restv2.dockerapi.ca_file' => __FILE__]);
+        // dockerapi makes a new certificate at every start, so a copy of it is soon out of date.
+        // Neither an outdated nor an unreadable file may stop the stock service.
         $this->fake(['type' => 'success']);
-        $this->assertTrue($this->client()->restart('sogo-mailcow')->isSuccess());
+
+        foreach ([__FILE__, '/nonexistent/dockerapi.pem', false] as $ca) {
+            foreach (['https://dockerapi:443', 'https://dockerapi-mailcow'] as $url) {
+                config(['restv2.dockerapi.ca_file' => $ca, 'restv2.dockerapi.url' => $url]);
+                $this->options = [];
+                $this->assertTrue($this->client()->restart('sogo-mailcow')->isSuccess());
+                $this->assertSame([false, false], array_column($this->options, 'verify'));
+            }
+        }
+    }
+
+    public function test_a_configured_ca_verifies_a_custom_endpoint(): void
+    {
+        config(['restv2.dockerapi.url' => 'https://docker-api.example', 'restv2.dockerapi.ca_file' => __FILE__]);
+        $this->fake(['type' => 'success']);
+        $command = ['cmd' => 'rspamd', 'task' => 'worker_password', 'raw' => 'fixture'];
+        $this->assertTrue($this->client()->exec('rspamd-mailcow', $command)->isSuccess());
         $this->assertSame([__FILE__, __FILE__], array_column($this->options, 'verify'));
     }
 
     public function test_invalid_transport_settings_stop_before_any_request(): void
     {
         $this->fake(['type' => 'success']);
-        config(['restv2.dockerapi.ca_file' => false]);
+        config(['restv2.dockerapi.url' => 'https://docker-api.example', 'restv2.dockerapi.ca_file' => false]);
+        $this->assertFalse($this->client()->reachable('sogo-mailcow'));
+        config(['restv2.dockerapi.ca_file' => '/nonexistent/ca.pem']);
         $this->assertFalse($this->client()->reachable('sogo-mailcow'));
         config(['restv2.dockerapi.ca_file' => null, 'restv2.dockerapi.url' => 'http://dockerapi']);
         $this->assertFalse($this->client()->reachable('sogo-mailcow'));

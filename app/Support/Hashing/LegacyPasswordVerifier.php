@@ -12,10 +12,9 @@ namespace App\Support\Hashing;
  * - Where legacy would throw: malformed PBKDF2 and PLAIN-TRUNC values fail instead of raising a
  *   PHP error.
  * - The plain forms (CLEAR, CLEARTEXT, PLAIN, PLAIN-TRUNC) and PLAIN-MD5 are compared byte for
- *   byte. Legacy, also in mailcow 2026-12a, compares them with `==`, and PHP compares two strings
- *   that both look like numbers as numbers: a stored `0123` accepts `123`, a stored `1e3` accepts
- *   `1000`, and a stored MD5 of the form `0e<digits>` accepts every password whose MD5 has that
- *   form. Dovecot, which decides the same sign-in for mail clients, compares exactly too.
+ *   byte (`hash_equals`), never with `==`: PHP compares two strings that both look like numbers
+ *   as numbers, so a stored `0123` would accept `123`, a stored `1e3` would accept `1000`, and a
+ *   stored MD5 of the form `0e<digits>` every password whose MD5 has that form.
  */
 class LegacyPasswordVerifier
 {

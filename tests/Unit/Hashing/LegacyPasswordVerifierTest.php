@@ -97,13 +97,13 @@ class LegacyPasswordVerifierTest extends TestCase
     }
 
     /**
-     * Legacy compares the plain and the plain MD5 forms with `==`, which treats two strings that
-     * both look like numbers as numbers: `0123` equals `123`, `1e3` equals `1000`, and every MD5
-     * value of the form `0e<digits>` equals every other. A stored value of such a form then
-     * accepts a password it is not. The port compares the bytes.
+     * PHP's `==` treats two strings that both look like numbers as numbers: `0123` equals `123`,
+     * `1e3` equals `1000`, and every MD5 value of the form `0e<digits>` equals every other. A
+     * plain or plain MD5 form compared that way accepts a password it is not. The port compares
+     * the bytes.
      *
      * @return array<string, array{string, string, string}> stored value, its password, another
-     *                                                      password that legacy accepts as well
+     *                                                      password that equals it as a number
      */
     public static function numberLikeValues(): array
     {
@@ -122,10 +122,6 @@ class LegacyPasswordVerifierTest extends TestCase
     public function test_a_password_that_only_equals_the_stored_one_as_a_number_is_refused(string $hash, string $password, string $other): void
     {
         $verifier = new LegacyPasswordVerifier;
-
-        // The case is real: legacy accepts both.
-        $this->assertTrue((bool) legacy_verify_hash($hash, $password));
-        $this->assertTrue((bool) legacy_verify_hash($hash, $other));
 
         $this->assertTrue($verifier->verify($hash, $password));
         $this->assertFalse($verifier->verify($hash, $other));

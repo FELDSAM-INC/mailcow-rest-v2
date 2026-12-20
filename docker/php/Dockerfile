@@ -105,7 +105,7 @@ USER 82
 
 # ---------------------------------------------------------------------------------------------
 # The bundled contract served at /api/v2/openapi.yaml and the Swagger UI assets of /api/v2/docs.
-FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS assets
+FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS assets
 
 ARG REDOCLY_CLI=@redocly/cli@2.64.1
 

@@ -19,6 +19,13 @@ concurrency:
 
 env:
   PUBLISH_IMAGES: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+  # The description on the package page, at most 512 characters of plain text. GitHub reads it
+  # from the index of an image for several platforms, so it is a label of each platform image
+  # and an annotation of the index.
+  IMAGE_DESCRIPTION: >-
+    The REST API of mailcow Modern UI: a contract-first API for mailcow-dockerized, served at
+    /api/v2. Installed together with the web app by
+    https://github.com/FELDSAM-INC/mailcow-modern-ui
   REDOCLY_CLI: '@redocly/cli@2.64.1'
   OASDIFF_IMAGE: tufin/oasdiff:v1.32.1
   DEV_IMAGE: restv2-dev:ci
@@ -300,6 +307,7 @@ jobs:
             type=sha,format=long
           labels: |
             org.opencontainers.image.licenses=GPL-3.0-only
+            org.opencontainers.image.description=${{ env.IMAGE_DESCRIPTION }}
       - name: Build the native platform image once
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
         with:
@@ -389,6 +397,7 @@ jobs:
             type=sha,format=long
           labels: |
             org.opencontainers.image.licenses=GPL-3.0-only
+            org.opencontainers.image.description=${{ env.IMAGE_DESCRIPTION }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: platform-image-*
@@ -402,7 +411,12 @@ jobs:
             skopeo copy --all --preserve-digests --dest-tls-verify=false \
               "oci-archive:$RUNNER_TEMP/images/image-$arch.tar" "docker://$repository:$arch"
           done
-          docker buildx imagetools create --tag "$repository:combined" "$repository:amd64" "$repository:arm64"
+          docker buildx imagetools create \
+            --annotation "index:org.opencontainers.image.description=$IMAGE_DESCRIPTION" \
+            --tag "$repository:combined" "$repository:amd64" "$repository:arm64"
+          description="$(skopeo inspect --tls-verify=false --raw "docker://$repository:combined" |
+            jq -r '.annotations["org.opencontainers.image.description"]')"
+          [[ -n "$IMAGE_DESCRIPTION" && "$description" == "$IMAGE_DESCRIPTION" ]]
           digest="$(skopeo inspect --tls-verify=false --raw "docker://$repository:combined" | sha256sum | cut -d' ' -f1)"
           [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
           echo "reference=$repository@sha256:$digest" >> "$GITHUB_OUTPUT"

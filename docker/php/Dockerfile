@@ -13,7 +13,7 @@
 # The digest is pinned in the FROM line itself. Dependabot proposes a new digest when the 8.5
 # tag moves, which is how PHP's security releases arrive; it does not follow a pin kept in an
 # ARG, and that left the image on PHP 8.4.27 through two security releases.
-FROM php:8.5-fpm-alpine@sha256:63f9ff562ce08e04f67ea19cf55d278e27a2995d0b452528f339627a74af2c7f AS base
+FROM php:8.5-fpm-alpine@sha256:5773ad51c021843cfb14c27c52b65ac090eb246ff49e46431379dee1b4cefe9c AS base
 
 # ldap (feature 012, research R2): the LDAP identity provider. libldap and the CA bundle stay at
 # runtime; openldap-dev is only needed to compile the extension.
